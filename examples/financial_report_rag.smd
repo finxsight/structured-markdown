@@ -1,0 +1,187 @@
+@document
+{
+    "document_type": "financial_report",
+    "title": "Acme Corp Q4 FY26 Earnings Release — RAG Intermediary",
+    "date": "2026-11-18",
+    "calendar_period": "Q4 2026",
+    "ticker": "ACME",
+    "source": "acme_q4_fy26_release.pdf",
+    "meta": {
+        "schema_version": "0.2",
+        "extractor": "pymupdf",
+        "page_count": 4,
+        "pipeline": "pdf/html -> .smd -> SQLite FTS5 + vector index",
+        "note": "Each @block is a self-describing, pre-chunked RAG unit with page provenance, structured metadata, and clean Markdown tables."
+    },
+    "filters": [
+        { "key": "section_type", "label": "Section" },
+        { "key": "page", "label": "Source Page" },
+        { "key": "tags", "label": "Topic" }
+    ],
+    "styles": [
+        { "match": { "key": "section_type", "value": "kpi_summary" }, "text": "KPI Summary", "background_color": "#eef2ff", "border_color": "#4a6cf7" },
+        { "match": { "key": "section_type", "value": "segment_table" }, "text": "Segment Table", "background_color": "#f8fafc", "border_color": "#475569" },
+        { "match": { "key": "section_type", "value": "mda" }, "text": "MD&A", "background_color": "#eef7f1", "border_color": "#2e7d32" },
+        { "match": { "key": "section_type", "value": "guidance" }, "text": "Guidance", "background_color": "#f6f2ff", "border_color": "#7c3aed" },
+        { "match": { "key": "section_type", "value": "risk_factors" }, "text": "Safe Harbor / Risk", "background_color": "#fff8ee", "border_color": "#d97706" }
+    ]
+}
+---
+Acme Corp Q4 FY26 Earnings Release — Pre-chunked SMD intermediary ready for zero-ETL RAG indexing
+
+@block
+{
+    "_id": "p-0001",
+    "section_type": "kpi_summary",
+    "page": 1,
+    "position": 1,
+    "sources": ["acme_q4_fy26_release.pdf#page=1"],
+    "tags": ["revenue", "margins", "eps", "headline"],
+    "indexing": { "chunk_tokens": 118, "embed": true, "table_present": true },
+    "sentiment": 0.82,
+    "enrichment": {
+        "summary": "Headline Q4 beat: revenue +11.4% YoY, gross margin +140 bps, free cash flow $214M.",
+        "highlights": [
+            { "text": "Revenue grew 11.4% YoY to $684 million", "topic": "revenue", "sentiment": 0.85 },
+            { "text": "Adjusted EPS rose 16% to $1.48", "topic": "eps", "sentiment": 0.8 }
+        ],
+        "key_takeaways": [
+            "Record Q4 free cash flow of $214M (+21% YoY).",
+            "Recurring services mix reached 64%."
+        ]
+    }
+}
+---
+### Q4 FY26 Financial Highlights
+
+**Revenue grew 11.4% YoY to $684 million** (constant currency +10.2%). **Adjusted EPS rose 16% to $1.48**, beating consensus by $0.09.
+
+| Metric | Q4 FY26 | Q4 FY25 | YoY Change |
+|---|---:|---:|---:|
+| Revenue ($M) | 684.0 | 614.0 | +11.4% |
+| Gross Margin (%) | 56.8% | 55.4% | +140 bps |
+| Operating Margin (%) | 26.2% | 24.9% | +130 bps |
+| Adjusted EPS ($) | 1.48 | 1.28 | +15.6% |
+| Free Cash Flow ($M) | 214.0 | 177.0 | +20.9% |
+
+@block
+{
+    "_id": "p-0002",
+    "section_type": "segment_table",
+    "page": 2,
+    "position": 2,
+    "sources": ["acme_q4_fy26_release.pdf#page=2"],
+    "tags": ["segments", "revenue", "cloud", "instruments"],
+    "indexing": { "chunk_tokens": 104, "embed": true, "table_present": true },
+    "sentiment": 0.52,
+    "enrichment": {
+        "summary": "Consumables & Software led growth (+16.8%); Hardware moderated (+4.9%).",
+        "highlights": [
+            { "text": "Consumables & Software delivered $438M (+16.8% YoY)", "topic": "segments", "sentiment": 0.75 }
+        ]
+    }
+}
+---
+### Revenue by Operating Segment
+
+**Consumables & Software delivered $438M (+16.8% YoY)**, expanding to 64% of total sales. Capital Hardware grew modestly at +4.9% YoY.
+
+| Segment | Q4 FY26 ($M) | Mix | Core Growth | Segment Margin |
+|---|---:|---:|---:|---:|
+| Consumables & Software | 438.0 | 64.0% | +16.8% | 34.1% |
+| Instruments & Hardware | 246.0 | 36.0% | +4.9% | 19.6% |
+| **Total Consolidated** | **684.0** | **100.0%** | **+11.4%** | **26.2%** |
+
+@block
+{
+    "_id": "p-0003",
+    "section_type": "mda",
+    "page": 2,
+    "position": 3,
+    "sources": ["acme_q4_fy26_release.pdf#page=2"],
+    "tags": ["margins", "pricing", "regions", "china"],
+    "indexing": { "chunk_tokens": 96, "embed": true, "table_present": false },
+    "sentiment": 0.48,
+    "enrichment": {
+        "summary": "Americas (+14%) and APAC ex-China (+12%) offset flat China demand.",
+        "highlights": [
+            { "text": "price realization added 180 basis points to gross margin", "topic": "pricing", "sentiment": 0.7 },
+            { "text": "China revenue was flat year over year", "topic": "china", "sentiment": -0.1 }
+        ]
+    }
+}
+---
+### Regional Commentary & Margin Bridge
+
+Management noted that **price realization added 180 basis points to gross margin**, more than offsetting wage inflation and FX translation (-40 bps).
+
+Regionally, the Americas grew +14% YoY and APAC ex-China rose +12%, while **China revenue was flat year over year** on delayed public hospital tenders.
+
+@block
+{
+    "_id": "p-0004",
+    "section_type": "guidance",
+    "page": 3,
+    "position": 4,
+    "sources": ["acme_q4_fy26_release.pdf#page=3"],
+    "tags": ["guidance", "revenue", "eps", "margins"],
+    "indexing": { "chunk_tokens": 89, "embed": true, "table_present": true },
+    "sentiment": 0.65,
+    "enrichment": {
+        "summary": "FY27 initial outlook projects 8–10% organic growth and +60–90 bps operating margin expansion.",
+        "highlights": [
+            { "text": "FY27 revenue of $2.84B to $2.90B", "topic": "guidance", "sentiment": 0.7 }
+        ],
+        "key_takeaways": [
+            "Assumes 2-quarter tariff surcharge pass-through lag.",
+            "CapEx guided to ~4.2% of revenue."
+        ]
+    }
+}
+---
+### FY27 Financial Outlook
+
+The company introduced full-year guidance calling for **FY27 revenue of $2.84B to $2.90B** (+8% to +10% core growth).
+
+| Guidance Item | FY27 Range | Midpoint |
+|---|---|---:|
+| Revenue ($B) | $2.84 – $2.90 | $2.87 |
+| Operating Margin Expansion | +60 to +90 bps | +75 bps |
+| Adjusted EPS ($) | $6.05 – $6.25 | $6.15 |
+| Free Cash Flow ($M) | $810 – $860 | $835 |
+
+@block
+{
+    "_id": "p-0005",
+    "section_type": "risk_factors",
+    "page": 4,
+    "position": 5,
+    "sources": ["acme_q4_fy26_release.pdf#page=4"],
+    "tags": ["tariffs", "fx", "safe_harbor"],
+    "indexing": { "chunk_tokens": 74, "embed": false, "table_present": false },
+    "sentiment": -0.2,
+    "enrichment": {
+        "summary": "Standard forward-looking caveats; excluded from semantic embedding via indexing.embed=false.",
+        "highlights": [
+            { "text": "subject to risks including tariff policy changes and foreign exchange volatility", "topic": "tariffs", "sentiment": -0.3 }
+        ]
+    }
+}
+---
+### Forward-Looking Statements & Indexing Note
+
+Actual results are **subject to risks including tariff policy changes and foreign exchange volatility**, regulatory approvals, and customer capital budget timing.
+
+*Pipeline note:* Because `indexing.embed` is `false` on boilerplate blocks, RAG ingestion pipelines skip noisy vector embeddings while keeping the block searchable in SQLite FTS5.
+
+@plate
+{
+    "plate_id": "plate-rag-kpi",
+    "plate_type": "kpi",
+    "title": "RAG-Projected Headline KPIs",
+    "source_blocks": ["p-0001", "p-0004"],
+    "query": { "tags": ["headline", "guidance"] },
+    "layout": "grid-2"
+}
+---
+Downstream apps project verified financial tables (`p-0001`, `p-0004`) directly from the same `.smd` intermediary stored in the RAG index — no duplicate ETL tables required.

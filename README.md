@@ -74,9 +74,12 @@ Try Structured Markdown directly in your browser — zero install, client-side p
 
 - **Upload or drag & drop** any `.smd`, `.md`, `.markdown`, or `.txt` file
 - **Switch views** between rendered **SMD** cards, **Raw** source, and parsed **JSON**
-- **Inspect rich artifacts** — inline `===` highlights, sentiment indicators, `#hashtags`, fenced typed segments, and `@plate` cards
-- **Compare side-by-side** — explore bundled Q1 vs Q2 earnings transcripts (`Agilent_Transcript_1Q_2026.smd`, `Agilent_Transcript_2Q_2026.smd`) and widget-embedded profiles (`AAPL_profile_with_chart.smd`)
-- **Download `.smd`** directly after converting in the browser
+- **Explore all 4 SMD roles** directly in the sidebar:
+  - **Transcript (Primary Document):** `Agilent_Transcript_1Q_2026.smd`, `Agilent_Transcript_2Q_2026.smd`, and side-by-side Q1 vs Q2 Compare
+  - **Note-Taking (Agents & Humans):** [`agent_research_notes.smd`](examples/agent_research_notes.smd) — findings, hypotheses, decisions, `thought` / `action_item` segments, and `@plate` handoff
+  - **PDF Annotation Sidecar:** [`acme_10k_2026.annotations.smd`](examples/acme_10k_2026.annotations.smd) — page-anchored highlights, risk flags, comments, and verification checks for an immutable PDF
+  - **RAG Intermediary:** [`financial_report_rag.smd`](examples/financial_report_rag.smd) — pre-chunked financial tables with `indexing` metadata and `@plate` KPI projection (plus [`AAPL_profile_with_chart.smd`](examples/AAPL_profile_with_chart.smd) for embedded widgets)
+- **Download `.smd`** directly in the browser
 
 To run the viewer locally:
 
@@ -267,7 +270,7 @@ facets = idx.facets()
 | [`src/structured_markdown/converter.py`](src/structured_markdown/converter.py) | Markdown (`.md`/`.txt`) and PDF (`.pdf`) → `.smd` converter |
 | [`src/structured_markdown/indexer.py`](src/structured_markdown/indexer.py) | SQLite + FTS5 chunk index with faceted search |
 | [`src/structured_markdown/harness.py`](src/structured_markdown/harness.py) | Controlled agent harness + MCP server (`SMDAgent`, `smd-mcp`) |
-| [`examples/`](examples/) | Sample `.smd` documents (earnings transcripts, company profile, research note) |
+| [`examples/`](examples/) | Sample `.smd` documents: transcripts, agent/human notes, PDF annotation sidecar, RAG financial report, and widget profile |
 | [`tests/`](tests/) | Unit tests for parser, `@plate`, converters, and indexer |
 | [`assets/`](assets/) | Light/dark logo banners and architecture diagrams |
 

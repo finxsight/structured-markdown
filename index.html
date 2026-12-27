@@ -21,6 +21,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .templates-section { padding: 16px 18px; border-bottom: 1px solid #2a2a44; }
 .templates-section h3 { font-size: 11px; text-transform: uppercase; color: #777;
     letter-spacing: 1.5px; margin-bottom: 10px; }
+.example-group-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 1.1px;
+    color: #7e84a3; margin: 11px 0 5px 2px; font-weight: 600; }
+.example-group-label:first-of-type { margin-top: 2px; }
 .template-btn { display: block; width: 100%; padding: 10px 12px; margin-bottom: 6px;
     background: #252540; border: 1px solid #333; border-radius: 6px; color: #ccc;
     cursor: pointer; text-align: left; font-size: 13px; transition: all 0.2s; }
@@ -92,6 +95,17 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .highlight-bar { width: 4px; height: 24px; border-radius: 2px; flex-shrink: 0; }
 .body-text { padding: 16px; font-size: 14px; line-height: 1.75; color: #333; }
 .body-text p { margin-bottom: 10px; }
+.body-text ul { margin: 6px 0 12px 20px; }
+.body-text li { margin: 3px 0; }
+.body-text blockquote { border-left: 3px solid #4a6cf7; background: #f6f8ff; padding: 8px 14px;
+    margin: 8px 0 12px 0; border-radius: 0 6px 6px 0; color: #334155; font-size: 13.5px; }
+.body-text code { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px;
+    padding: 1px 5px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: #334155; }
+.body-text table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 13px; }
+.body-text th, .body-text td { border: 1px solid #e2e4e8; padding: 7px 10px; text-align: left; }
+.body-text th { background: #f8fafc; font-weight: 600; color: #1e293b; }
+.body-text td.num, .body-text th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.body-text h3 { font-size: 15px; color: #1a1a2e; margin: 4px 0 8px 0; }
 mark.inline-highlight { border-radius: 3px; padding: 1px 3px;
   color: inherit; background-color: transparent; }
 mark.inline-highlight:hover { filter: brightness(0.92); }
@@ -314,17 +328,33 @@ mark.inline-highlight:hover { filter: brightness(0.92); }
 
     <div class="templates-section">
       <h3>Examples</h3>
+      <div class="example-group-label">Transcript (Primary Document)</div>
       <button class="template-btn active" onclick="loadPath('examples/Agilent_Transcript_1Q_2026.smd')">
         <span class="icon">📊</span> Agilent Q1 FY26 Transcript
       </button>
       <button class="template-btn" onclick="loadPath('examples/Agilent_Transcript_2Q_2026.smd')">
         <span class="icon">📊</span> Agilent Q2 FY26 Transcript
       </button>
-      <button class="template-btn" onclick="loadPath('examples/AAPL_profile_with_chart.smd')">
-        <span class="icon">📈</span> AAPL Company Profile
-      </button>
       <button class="template-btn" id="btn-compare" onclick="loadCompare()">
         <span class="icon">🔄</span> Compare Q1 vs Q2
+      </button>
+
+      <div class="example-group-label">Note-Taking (Agents &amp; Humans)</div>
+      <button class="template-btn" onclick="loadPath('examples/agent_research_notes.smd')">
+        <span class="icon">🧠</span> Agent &amp; Human Research Notes
+      </button>
+
+      <div class="example-group-label">PDF Annotation Sidecar</div>
+      <button class="template-btn" onclick="loadPath('examples/acme_10k_2026.annotations.smd')">
+        <span class="icon">📝</span> 10-K Annotation Sidecar
+      </button>
+
+      <div class="example-group-label">RAG Intermediary</div>
+      <button class="template-btn" onclick="loadPath('examples/financial_report_rag.smd')">
+        <span class="icon">🗂️</span> Financial Report (RAG Chunks)
+      </button>
+      <button class="template-btn" onclick="loadPath('examples/AAPL_profile_with_chart.smd')">
+        <span class="icon">📈</span> AAPL Profile (Widgets)
       </button>
     </div>
 
@@ -757,49 +787,97 @@ function collectBlockFilterTags(leaves, filterDefs) {
   return [...new Set(tags)];
 }
 
+function simpleMDInline(text) {
+  let t = esc(text);
+  t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
+  t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return t.replace(/\n/g, '<br>');
+}
+
 function simpleMD(text) {
   const lines = text.split('\n');
   const out = [];
   let paraLines = [];
+  let listItems = [];
+  let quoteLines = [];
   function flushP() {
     if (paraLines.length === 0) return;
     let p = paraLines.join('\n');
+    p = p.replace(/`([^`]+)`/g, '<code>$1</code>');
     p = p.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     out.push(`<p>${p.replace(/\n/g, '<br>')}</p>`);
     paraLines = [];
   }
-  for (const line of lines) {
+  function flushList() {
+    if (listItems.length === 0) return;
+    out.push('<ul>' + listItems.map(li => `<li>${simpleMDInline(li)}</li>`).join('') + '</ul>');
+    listItems = [];
+  }
+  function flushQuote() {
+    if (quoteLines.length === 0) return;
+    out.push(`<blockquote>${simpleMDInline(quoteLines.join('\n'))}</blockquote>`);
+    quoteLines = [];
+  }
+  function flushAll() { flushP(); flushList(); flushQuote(); }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    // GFM pipe table
+    if (line.trim().startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|?\s*$/.test(lines[i + 1].trim())) {
+      flushAll();
+      const splitRow = row => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const headers = splitRow(line);
+      const aligns = splitRow(lines[i + 1]).map(c => c.endsWith(':') && !c.startsWith(':') ? 'num' : '');
+      let tbl = '<table><thead><tr>' + headers.map((h, idx) => `<th class="${aligns[idx] || ''}">${simpleMDInline(h)}</th>`).join('') + '</tr></thead><tbody>';
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        const cells = splitRow(lines[i]);
+        tbl += '<tr>' + cells.map((c, idx) => `<td class="${aligns[idx] || ''}">${simpleMDInline(c)}</td>`).join('') + '</tr>';
+        i++;
+      }
+      i--;
+      tbl += '</tbody></table>';
+      out.push(tbl);
+      continue;
+    }
+    // blockquote
+    const qMatch = line.match(/^>\s?(.*)/);
+    if (qMatch) {
+      flushP(); flushList();
+      quoteLines.push(qMatch[1]);
+      continue;
+    }
+    // unordered list
+    const liMatch = line.match(/^[-*]\s+(.+)/);
+    if (liMatch) {
+      flushP(); flushQuote();
+      listItems.push(liMatch[1]);
+      continue;
+    }
     // heading
     const hMatch = line.match(/^(#{1,6})\s+(.+)/);
     if (hMatch) {
-      flushP();
+      flushAll();
       const level = hMatch[1].length;
-      let h = hMatch[2];
-      h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      out.push(`<h${level}>${h}</h${level}>`);
+      out.push(`<h${level}>${simpleMDInline(hMatch[2])}</h${level}>`);
       continue;
     }
     // horizontal rule
     if (/^[-*_]{3,}$/.test(line.trim())) {
-      flushP();
+      flushAll();
       out.push('<hr>');
       continue;
     }
     // blank line = paragraph break
     if (line.trim() === '') {
-      flushP();
+      flushAll();
       continue;
     }
+    flushList(); flushQuote();
     paraLines.push(esc(line));
   }
-  flushP();
+  flushAll();
   return out.join('');
-}
-
-function simpleMDInline(text) {
-  let t = esc(text);
-  t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  return t.replace(/\n/g, '<br>');
 }
 
 function renderBodyWithHighlights(bodyText, highlights, hlStyleArr) {
@@ -844,7 +922,7 @@ function renderBodyWithHighlights(bodyText, highlights, hlStyleArr) {
     // Find highlights that overlap this paragraph
     const paraHls = merged.filter(h => h.start_char < paraEnd && h.end_char > paraStart);
     if (paraHls.length === 0) {
-      return `<p>${simpleMDInline(para)}</p>`;
+      return simpleMD(para);
     }
 
     // Build segments within this paragraph

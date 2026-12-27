@@ -1,0 +1,157 @@
+@document
+{
+    "document_type": "research_notes",
+    "title": "Margin Expansion Research Log — Agent & Human Notes",
+    "date": "2026-12-28",
+    "calendar_period": "Q4 2026",
+    "authors": ["research-agent", "sandeep"],
+    "filters": [
+        { "key": "section_type", "label": "Note Type" },
+        { "key": "author", "label": "Author" },
+        { "key": "tags", "label": "Topic" }
+    ],
+    "styles": [
+        { "match": { "key": "section_type", "value": "finding" }, "text": "Finding", "background_color": "#eef7f1", "border_color": "#2e7d32" },
+        { "match": { "key": "section_type", "value": "hypothesis" }, "text": "Hypothesis", "background_color": "#f6f2ff", "border_color": "#7c3aed" },
+        { "match": { "key": "section_type", "value": "decision" }, "text": "Decision", "background_color": "#eef2ff", "border_color": "#4a6cf7" },
+        { "match": { "key": "section_type", "value": "question" }, "text": "Open Question", "background_color": "#fff8ee", "border_color": "#d97706" },
+        { "match": { "key": "section_type", "value": "session_log" }, "text": "Session Log", "background_color": "#f8fafc", "border_color": "#64748b" }
+    ]
+}
+---
+Margin Expansion Research Log — Shared workspace between human analyst and research agent
+
+@block
+{
+    "_id": "note-001",
+    "section_type": "finding",
+    "author": "research-agent",
+    "datetime": "2026-12-28T09:10:00Z",
+    "tags": ["margins", "pricing", "instruments"],
+    "sources": ["examples/Agilent_Transcript_1Q_2026.smd#7", "examples/Agilent_Transcript_2Q_2026.smd#11"],
+    "sentiment": 0.72,
+    "enrichment": {
+        "summary": "Gross margin expansion held across two consecutive quarters despite softer macro demand in EMEA.",
+        "highlights": [
+            { "text": "gross margin expanded 140 bps year over year", "topic": "margins", "sentiment": 0.8 },
+            { "text": "pricing discipline offset freight inflation", "topic": "pricing", "sentiment": 0.65 }
+        ],
+        "key_takeaways": [
+            "Consumables mix reached 64% of segment revenue (up 210 bps YoY).",
+            "Re-check Q3 backlog conversion before raising full-year margin target."
+        ]
+    }
+}
+---
+**Agent Observation:** Comparing prepared remarks across Q1 and Q2, **gross margin expanded 140 bps year over year** while **pricing discipline offset freight inflation** in North America and APAC.
+
+Key drivers captured from source blocks:
+- Recurring consumables grew faster than capital equipment shipments.
+- Factory utilization ticked up 3.2 percentage points after line consolidation.
+- Service attach rates remained steady at 78% on newly installed systems.
+
+```thought
+Wait — verify whether FX translation contributed more than 30 bps to the reported gross margin bridge before promoting this finding to the investment memo.
+```
+
+@block
+{
+    "_id": "note-002",
+    "section_type": "hypothesis",
+    "author": "sandeep",
+    "datetime": "2026-12-28T09:24:00Z",
+    "tags": ["margins", "china", "capex"],
+    "sentiment": 0.15,
+    "enrichment": {
+        "summary": "Human thesis note: margin durability may decouple from China hardware recovery.",
+        "highlights": [
+            { "text": "even if China instrument demand stays flat", "topic": "china", "sentiment": -0.2 },
+            { "text": "high-margin recurring services can fund R&D", "topic": "margins", "sentiment": 0.55 }
+        ]
+    }
+}
+---
+**Analyst Hypothesis:** I suspect the market is still anchoring on cyclical China hardware orders. **Even if China instrument demand stays flat**, **high-margin recurring services can fund R&D** without squeezing operating margin below 25%.
+
+```action_item
+@research-agent: Build a 3-scenario sensitivity table (flat / -5% / +8% China hardware) using historical segment incrementals.
+```
+
+@block
+{
+    "_id": "note-003",
+    "section_type": "question",
+    "author": "research-agent",
+    "datetime": "2026-12-28T09:38:00Z",
+    "tags": ["tariffs", "supply_chain", "guidance"],
+    "sources": ["examples/acme_10k_2026.annotations.smd#ann-002"],
+    "sentiment": -0.35,
+    "enrichment": {
+        "summary": "Unresolved tariff pass-through timing between contract renewals and spot orders.",
+        "highlights": [
+            { "text": "two-quarter lag before price increases take effect", "topic": "tariffs", "sentiment": -0.45 }
+        ]
+    }
+}
+---
+**Open Question:** Multi-year enterprise agreements lock in pricing for 12–18 months, creating a **two-quarter lag before price increases take effect** when tariff schedules change.
+
+- What share of FY27 revenue sits inside fixed-price contracts?
+- Can regional assembly shift mitigate exposure before Q3 FY27?
+
+```action_item
+Cross-reference Note 14 (Commitments & Contingencies) and the FY26 10-K annotation sidecar.
+```
+
+@block
+{
+    "_id": "note-004",
+    "section_type": "decision",
+    "author": "sandeep",
+    "datetime": "2026-12-28T10:05:00Z",
+    "tags": ["thesis", "margins", "guidance"],
+    "sources": ["note-001", "note-002", "note-003"],
+    "sentiment": 0.6,
+    "enrichment": {
+        "summary": "Keep thesis active at current position size; revisit after Q3 tariff pass-through commentary.",
+        "highlights": [
+            { "text": "keep the margin expansion thesis active", "topic": "thesis", "sentiment": 0.65 }
+        ],
+        "key_takeaways": [
+            "No position resize until Q3 guidance confirms net tariff neutrality.",
+            "Track consumables mix >= 65% as primary green light."
+        ]
+    }
+}
+---
+**Decision:** We will **keep the margin expansion thesis active** with a neutral sizing posture while monitoring the tariff pass-through window.
+
+| Checkpoint | Trigger | Action |
+|---|---|---|
+| Q3 Earnings Call | Net margin bridge >= +75 bps | Increase conviction |
+| 10-Q Filing | Consumables mix drops < 62% | Re-evaluate thesis |
+| Supply Chain Update | Tariff surcharge delayed > 2Q | Trim FY27 EPS estimate |
+
+@block
+{
+    "_id": "note-005",
+    "section_type": "session_log",
+    "author": "research-agent",
+    "datetime": "2026-12-28T10:12:00Z",
+    "tags": ["handoff", "thesis"],
+    "sources": ["note-001", "note-002", "note-003", "note-004"],
+    "sentiment": 0.5
+}
+---
+**Agent Session Handoff:** Updated blocks `note-001`, `note-003`, and added links back to the PDF annotation sidecar. All block IDs remain stable so downstream citations and SQLite FTS5 indexes stay synchronized without rewriting prior notes.
+
+@plate
+{
+    "plate_id": "plate-session-handoff",
+    "plate_type": "card",
+    "title": "Session Handoff Summary",
+    "source_blocks": ["note-001", "note-004"],
+    "layout": "stack"
+}
+---
+Declarative summary plate projecting the verified finding (`note-001`) and final decision (`note-004`) without duplicating the authoritative blocks above.

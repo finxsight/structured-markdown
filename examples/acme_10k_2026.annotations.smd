@@ -1,0 +1,168 @@
+@document
+{
+    "document_type": "annotations",
+    "title": "Acme Corp FY26 10-K — PDF Annotation Sidecar",
+    "date": "2026-12-28",
+    "source": "acme_corp_10k_fy2026.pdf",
+    "meta": {
+        "sidecar_for": "pdf",
+        "page_count": 112,
+        "source_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "note": "Immutable PDF stays untouched; highlights, comments, and sentiment live in this portable .annotations.smd sidecar."
+    },
+    "filters": [
+        { "key": "section_type", "label": "Annotation Type" },
+        { "key": "page", "label": "PDF Page" },
+        { "key": "tags", "label": "Topic" }
+    ],
+    "styles": [
+        { "match": { "key": "section_type", "value": "highlight" }, "text": "Highlight", "background_color": "#eef7f1", "border_color": "#2e7d32" },
+        { "match": { "key": "section_type", "value": "risk_flag" }, "text": "Risk Flag", "background_color": "#fff2f2", "border_color": "#dc2626" },
+        { "match": { "key": "section_type", "value": "comment" }, "text": "Analyst Comment", "background_color": "#eef2ff", "border_color": "#4a6cf7" },
+        { "match": { "key": "section_type", "value": "verification" }, "text": "Fact Check", "background_color": "#fff8ee", "border_color": "#d97706" }
+    ]
+}
+---
+Sidecar annotations linked to acme_corp_10k_fy2026.pdf — zero mutation to the source PDF
+
+@block
+{
+    "_id": "ann-001",
+    "section_type": "highlight",
+    "page": 18,
+    "anchor": "Item 1. Business > Recurring Revenue",
+    "author": "sandeep",
+    "datetime": "2026-12-27T14:20:00Z",
+    "sources": ["acme_corp_10k_fy2026.pdf#page=18"],
+    "tags": ["recurring_revenue", "mix"],
+    "sentiment": 0.78,
+    "enrichment": {
+        "summary": "Multi-year maintenance contracts crossed $1.4B, lifting revenue visibility.",
+        "highlights": [
+            { "text": "recurring service and software agreements represented 64% of total revenue", "topic": "mix", "sentiment": 0.85 }
+        ],
+        "key_takeaways": [
+            "Net dollar retention held at 112% for the third straight year."
+        ]
+    }
+}
+---
+> **PDF Page 18 — Item 1. Business:**
+> "In fiscal 2026, recurring service and software agreements represented 64% of total revenue, up from 59% in fiscal 2025, with average contract duration expanding to 3.2 years."
+
+**Comment:** Meaningful structural mix improvement — higher visibility than the FY23–FY24 hardware-heavy baseline.
+
+@block
+{
+    "_id": "ann-002",
+    "section_type": "risk_flag",
+    "page": 34,
+    "anchor": "Item 1A. Risk Factors > Trade & Tariffs",
+    "author": "research-agent",
+    "datetime": "2026-12-27T14:35:00Z",
+    "sources": ["acme_corp_10k_fy2026.pdf#page=34"],
+    "tags": ["tariffs", "supply_chain", "margins"],
+    "sentiment": -0.68,
+    "enrichment": {
+        "summary": "NEW risk factor wording added vs FY25 10-K regarding sub-assembly tariff exposure.",
+        "highlights": [
+            { "text": "approximately 19% of direct component costs originate from tariff-exposed jurisdictions", "topic": "tariffs", "sentiment": -0.7 }
+        ],
+        "key_takeaways": [
+            "New quantified disclosure (19% of COGS) not present in FY25 10-K.",
+            "Linked to open question in agent_research_notes.smd#note-003."
+        ]
+    }
+}
+---
+> **PDF Page 34 — Item 1A. Risk Factors:**
+> "Approximately 19% of direct component costs originate from tariff-exposed jurisdictions. Existing fixed-price customer contracts may delay full cost recovery by two or more quarters."
+
+**Agent Diff Note:** This specific percentage (`19%`) is a **new disclosure** compared against the FY25 filing.
+
+```thought
+Check whether Acme increased buffer inventory in Q4 FY26 to pull forward purchases ahead of tariff implementation dates.
+```
+
+@block
+{
+    "_id": "ann-003",
+    "section_type": "comment",
+    "page": 57,
+    "anchor": "Item 7. MD&A > Gross Margin",
+    "author": "sandeep",
+    "datetime": "2026-12-27T15:02:00Z",
+    "sources": ["acme_corp_10k_fy2026.pdf#page=57"],
+    "tags": ["margins", "pricing"],
+    "sentiment": 0.55,
+    "enrichment": {
+        "summary": "Price/mix added +180 bps while FX and labor partially offset by -40 bps.",
+        "highlights": [
+            { "text": "net pricing and favorable mix contributed 180 basis points", "topic": "pricing", "sentiment": 0.7 }
+        ]
+    }
+}
+---
+> **PDF Page 57 — Item 7. MD&A:**
+> "Consolidated gross margin expanded 140 basis points YoY to 56.8%. Net pricing and favorable mix contributed 180 basis points, partially offset by 40 basis points of wage and foreign exchange headwinds."
+
+**Comment:** Confirms the Q1/Q2 transcript narrative independently inside audited financial commentary.
+
+@block
+{
+    "_id": "ann-004",
+    "section_type": "verification",
+    "page": 89,
+    "anchor": "Note 11. Restructuring & Facilities",
+    "author": "research-agent",
+    "datetime": "2026-12-27T15:18:00Z",
+    "sources": ["acme_corp_10k_fy2026.pdf#page=89"],
+    "tags": ["capex", "margins", "cash_flow"],
+    "sentiment": 0.25,
+    "enrichment": {
+        "summary": "One-time restructuring cash outflow of $22M wraps up in Q2 FY27.",
+        "highlights": [
+            { "text": "remaining cash payments of $22 million expected through the first half of fiscal 2027", "topic": "cash_flow", "sentiment": 0.1 }
+        ]
+    }
+}
+---
+> **PDF Page 89 — Note 11:**
+> "The company recorded $31 million of restructuring charges in FY26, with remaining cash payments of $22 million expected through the first half of fiscal 2027. Annualized run-rate savings are estimated at $44 million."
+
+```action_item
+Verify FY27 free cash flow model deducts the $22M remaining cash outflow in H1 FY27 before crediting the $44M annualized savings.
+```
+
+@block
+{
+    "_id": "ann-005",
+    "section_type": "highlight",
+    "page": 96,
+    "anchor": "Note 14. Commitments & Contingencies",
+    "author": "sandeep",
+    "datetime": "2026-12-27T15:40:00Z",
+    "sources": ["acme_corp_10k_fy2026.pdf#page=96"],
+    "tags": ["supply_chain", "guidance"],
+    "sentiment": 0.4,
+    "enrichment": {
+        "summary": "Unconditional purchase obligations down 14% YoY, preserving balance-sheet flexibility.",
+        "highlights": [
+            { "text": "purchase commitments declined to $310 million from $360 million", "topic": "supply_chain", "sentiment": 0.45 }
+        ]
+    }
+}
+---
+> **PDF Page 96 — Note 14:**
+> "Unconditional supplier purchase commitments declined to $310 million from $360 million in the prior year, reflecting shorter component lead times."
+
+@plate
+{
+    "plate_id": "plate-risk-digest",
+    "plate_type": "card",
+    "title": "Flagged Filing Items (Sidecar Rollup)",
+    "source_blocks": ["ann-002", "ann-004"],
+    "layout": "stack"
+}
+---
+Reviewer digest projecting the new tariff risk disclosure (`ann-002`) and pending restructuring cash outflow (`ann-004`) anchored back to exact PDF pages.
