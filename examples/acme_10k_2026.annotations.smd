@@ -156,13 +156,32 @@ Verify FY27 free cash flow model deducts the $22M remaining cash outflow in H1 F
 > **PDF Page 96 — Note 14:**
 > "Unconditional supplier purchase commitments declined to $310 million from $360 million in the prior year, reflecting shorter component lead times."
 
-@plate
-{
-    "plate_id": "plate-risk-digest",
-    "plate_type": "card",
-    "title": "Flagged Filing Items (Sidecar Rollup)",
-    "source_blocks": ["ann-002", "ann-004"],
-    "layout": "stack"
-}
----
-Reviewer digest projecting the new tariff risk disclosure (`ann-002`) and pending restructuring cash outflow (`ann-004`) anchored back to exact PDF pages.
+:::figure id=fig-risk-digest kind=table
+title: FY26 10-K Sidecar — Flagged Items Digest
+caption: Key disclosures anchored to exact PDF pages without modifying the source filing.
+source: acme_corp_10k_fy2026.pdf
+
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
+
+| id | Filing Section | Page | Finding | Signal |
+|---|---|---:|---|---|
+| recurring | **Recurring Mix** | p.18 | 64% of revenue | improving |
+| tariffs | **Tariff Exposure** | p.34 | 19% of COGS | deteriorating |
+| restructuring | **Restructuring Cash** | p.89 | $22M remaining | watch |
+
+:::note id=recurring role=driver label="Recurring Mix"
+Structural shift toward multi-year service and software agreements (avg. duration 3.2 years). [ann-001]
+:::
+
+:::note id=tariffs role=watch label="Tariff Exposure"
+New quantified disclosure not present in the FY25 10-K; fixed-price contracts delay full pass-through by 2+ quarters. [ann-002]
+:::
+
+:::note id=restructuring role=watch label="Restructuring Cash"
+Confirm H1 FY27 free cash flow model reflects the remaining $22M cash payout before crediting $44M run-rate savings. [ann-004]
+:::
+:::

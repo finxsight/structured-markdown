@@ -1,0 +1,68 @@
+@document
+{
+    "document_type": "financial_report",
+    "title": "GS.US — Q3 FY2026 Snapshot (Figure Plate Example)",
+    "ticker": "GS.US",
+    "date": "2026-10-13",
+    "calendar_period": "Q3 2026",
+    "source": "Financial facts ledger, company release, earnings reaction tape",
+    "filters": [
+        { "key": "section_type", "label": "Section" },
+        { "key": "tags", "label": "Topic" }
+    ],
+    "styles": [
+        { "match": { "key": "section_type", "value": "plate_snapshot" }, "text": "Snapshot Plate", "background_color": "#eef2ff", "border_color": "#4a6cf7" }
+    ]
+}
+---
+GS.US — Q3 FY2026 Snapshot · Demonstrating inline :::figure plates with :::chart options and row-linked :::note commentary
+
+@block
+{
+    "_id": "snapshot-q3-2026",
+    "section_type": "plate_snapshot",
+    "datetime": "2026-10-13T12:00:00Z",
+    "tags": ["earnings", "snapshot", "plate"],
+    "sentiment": 0.35
+}
+---
+:::figure id=fig-headline-snapshot kind=table
+title: GS.US — Q3 FY2026 Snapshot
+caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Click numbered row markers for commentary.
+source: Financial facts ledger, company release, earnings reaction tape
+
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
+
+| id | Metric | Actual | YoY | QoQ | Signal |
+|---|---|---:|---:|---:|---|
+| revenue | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
+| net-income | **Net Income** | $5.29B | +29.2% | -20.1% | improving |
+| diluted-eps | **Diluted EPS** | $17.01 | +38.9% | -18.9% | improving |
+| net-margin | **Net Margin** | 28.34% | +135 bps | -425 bps | improving |
+| standardized-cet1-rati | **Standardized CET1 Ratio** | 12.4% | Not disclosed in snapshot | -50 bps | deteriorating |
+| reaction | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | +0.2% 5D ex · 2.38x vol |
+
+:::note id=revenue role=driver label="Revenue"
+YoY growth is Equities-financing and incentive-fee driven; the -8.2% QoQ step-down from a record 2Q26 base is the key Q4 run-rate signal. [S1] [S3] [S4] [S15]
+:::
+
+:::note id=net-income role=driver label="Net Income"
+Net income growth trailed pre-tax growth (29.2% vs 29.9%) on the higher tax rate; the 20.1% QoQ decline exceeded the 8.2% revenue drop, evidencing negative incremental margins. [S1] [S6] [S15]
+:::
+
+:::note id=diluted-eps role=driver label="Diluted EPS"
+Roughly a third of YoY EPS growth is share-count-driven; buybacks are now explicitly subordinate to franchise capital deployment in the 2027 framework. [S1] [S3] [S15] [S121]
+:::
+
+:::note id=net-margin role=driver label="Net Margin"
+YoY expansion is genuine operating leverage; the 425 bps QoQ compression reflects the revenue step-down against a largely fixed cost base and a higher tax rate. [S1] [S15]
+:::
+
+:::note id=reaction role=watch label="Tape Reaction"
+Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions — a muted reception for a quarter whose strength was concentrated in Equities financing and incentive fees rather than the IB backlog. [S2]
+:::
+:::

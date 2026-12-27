@@ -174,14 +174,49 @@ Actual results are **subject to risks including tariff policy changes and foreig
 
 *Pipeline note:* Because `indexing.embed` is `false` on boilerplate blocks, RAG ingestion pipelines skip noisy vector embeddings while keeping the block searchable in SQLite FTS5.
 
-@plate
+@block
 {
-    "plate_id": "plate-rag-kpi",
-    "plate_type": "kpi",
-    "title": "RAG-Projected Headline KPIs",
-    "source_blocks": ["p-0001", "p-0004"],
-    "query": { "tags": ["headline", "guidance"] },
-    "layout": "grid-2"
+    "_id": "p-0006",
+    "section_type": "kpi_summary",
+    "page": 1,
+    "position": 6,
+    "sources": ["acme_q4_fy26_release.pdf#page=1"],
+    "tags": ["headline", "guidance", "margins"],
+    "indexing": { "chunk_tokens": 165, "embed": true, "table_present": true },
+    "sentiment": 0.68
 }
 ---
-Downstream apps project verified financial tables (`p-0001`, `p-0004`) directly from the same `.smd` intermediary stored in the RAG index — no duplicate ETL tables required.
+:::figure id=fig-acme-snapshot kind=table
+title: ACME — Q4 FY2026 Snapshot
+caption: Verdict: BEAT & CONSTRUCTIVE GUIDE · Click numbered row markers for commentary.
+source: acme_q4_fy26_release.pdf, FY27 guidance table
+
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
+
+| id | Metric | Actual | YoY | Guidance / Mix | Signal |
+|---|---|---:|---:|---:|---|
+| revenue | **Revenue** | $684.0M | +11.4% | +10.2% cc | improving |
+| gross-margin | **Gross Margin** | 56.8% | +140 bps | +180 bps price/mix | improving |
+| fcf | **Free Cash Flow** | $214.0M | +20.9% | FY27: $810–$860M | improving |
+| china | **China Revenue** | Flat | 0.0% | Hospital tenders | neutral |
+
+:::note id=revenue role=driver label="Revenue"
+Consumables & Software (+16.8% YoY) drove the beat and lifted recurring mix to 64% of consolidated sales. [p-0002]
+:::
+
+:::note id=gross-margin role=driver label="Gross Margin"
+Price realization added +180 bps against -40 bps of wage and FX headwinds. [p-0003]
+:::
+
+:::note id=fcf role=driver label="Free Cash Flow"
+Record Q4 FCF ($214M); verify H1 FY27 deducts the remaining $22M restructuring cash outflow. [p-0001] [ann-004]
+:::
+
+:::note id=china role=watch label="China Revenue"
+Americas (+14%) and APAC ex-China (+12%) offset flat China demand tied to delayed public hospital tenders. [p-0003]
+:::
+:::

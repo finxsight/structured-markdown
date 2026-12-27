@@ -36,7 +36,7 @@
 
 Plain Markdown is great for writing once — then every downstream tool has to guess its structure, re-chunk it, parse fragile regexes, or rewrite the entire file to update one paragraph.
 
-**Structured Markdown (`.smd`)** keeps plain Markdown readable while splitting each document into addressable **`@block`** entities with strict RFC 8259 JSON headers, optional **`@document`** metadata, and optional **`@plate`** declarative views.
+**Structured Markdown (`.smd`)** keeps plain Markdown readable while splitting each document into addressable **`@block`** entities with strict RFC 8259 JSON headers, optional **`@document`** metadata, and inline **`:::figure`** plates (tables, `:::chart` options, and row-linked `:::note` commentary).
 
 | Capability | Plain Markdown (`.md`) | JSON / Database | **Structured Markdown (`.smd`)** |
 |---|:---:|:---:|:---:|
@@ -76,9 +76,9 @@ Try Structured Markdown directly in your browser — zero install, client-side p
 - **Switch views** between rendered **SMD** cards, **Raw** source, and parsed **JSON**
 - **Explore all 4 SMD roles** directly in the sidebar:
   - **Transcript (Primary Document):** `Agilent_Transcript_1Q_2026.smd`, `Agilent_Transcript_2Q_2026.smd`, and side-by-side Q1 vs Q2 Compare
-  - **Note-Taking (Agents & Humans):** [`agent_research_notes.smd`](examples/agent_research_notes.smd) — findings, hypotheses, decisions, `thought` / `action_item` segments, and `@plate` handoff
+  - **Note-Taking (Agents & Humans):** [`agent_research_notes.smd`](examples/agent_research_notes.smd) — findings, hypotheses, decisions, `thought` / `action_item` segments, and an inline `:::figure` handoff plate
   - **PDF Annotation Sidecar:** [`acme_10k_2026.annotations.smd`](examples/acme_10k_2026.annotations.smd) — page-anchored highlights, risk flags, comments, and verification checks for an immutable PDF
-  - **RAG Intermediary:** [`financial_report_rag.smd`](examples/financial_report_rag.smd) — pre-chunked financial tables with `indexing` metadata and `@plate` KPI projection (plus [`AAPL_profile_with_chart.smd`](examples/AAPL_profile_with_chart.smd) for embedded widgets)
+  - **RAG Intermediary & Plates:** [`financial_report_rag.smd`](examples/financial_report_rag.smd) — pre-chunked financial tables with `indexing` metadata; [`gs_q3_fy2026_snapshot.smd`](examples/gs_q3_fy2026_snapshot.smd) — interactive `:::figure` table plate with clickable numbered row commentary; [`AAPL_profile_with_chart.smd`](examples/AAPL_profile_with_chart.smd) — embedded widgets
 - **Download `.smd`** directly in the browser
 
 To run the viewer locally:
@@ -99,7 +99,7 @@ Flat Markdown memory files break down quickly in long-running agent sessions: co
 2. **Typed headers & provenance** — Capture `section_type` (`finding`, `decision`, `hypothesis`, `risk`, `qa`, `log`), ISO `datetime`, `sources` (URLs, file paths, commit SHAs), and `tags` as deterministic JSON.
 3. **Structured thinking inside prose** — Separate reasoning from conclusions using fenced typed segments (```` ```thought ````, ```` ```action_item ````, ```` ```evidence ````) that viewers and tools can style or filter independently.
 4. **Grounded inline annotations** — Attach comments and sentiment directly to verbatim source quotes with non-overlapping `=== {"comment":"…","sentiment_score":0.6} exact phrase ===` marks.
-5. **Declarative `@plate` rollups** — Compose executive summaries, KPI cards, or handoff views referencing `source_blocks` or a `query` without duplicating the underlying facts.
+5. **Inline `:::figure` plates** — Keep structured tables, `:::chart` display options, and row-linked `:::note` commentary directly inside a `@block` body rather than inventing separate layout entities.
 6. **Zero-ETL searchability** — Every `@block` drops straight into SQLite + FTS5 (`SMDIndexer`) or a vector store keyed by `(doc_id, block_id)`.
 
 ### Example: Agent Research Log (`.smd`)
@@ -144,17 +144,53 @@ Cross-check constant-currency segment tables in the 10-Q filing.
 }
 ---
 Keep margin thesis **active**; schedule follow-up review after Q2 guidance.
+````
 
-@plate
-{
-  "plate_id": "plate-handoff",
-  "plate_type": "card",
-  "title": "Session Handoff Summary",
-  "source_blocks": ["finding-001", "decision-002"],
-  "layout": "stack"
-}
----
-Latest synthesis referencing verified findings and active decisions.
+### Example: Inline `:::figure` Plate
+
+Plates live **inside a `@block` body** using fenced `:::figure` directives with optional `:::chart` display flags, a Markdown table, and row-linked `:::note` commentary (no top-level `@plate` directive):
+
+````smd
+:::figure id=fig-headline-snapshot kind=table
+title: GS.US — Q3 FY2026 Snapshot
+caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Click numbered row markers for commentary.
+source: Financial facts ledger, company release, earnings reaction tape
+
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
+
+| id | Metric | Actual | YoY | QoQ | Signal |
+|---|---|---:|---:|---:|---|
+| revenue | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
+| net-income | **Net Income** | $5.29B | +29.2% | -20.1% | improving |
+| diluted-eps | **Diluted EPS** | $17.01 | +38.9% | -18.9% | improving |
+| net-margin | **Net Margin** | 28.34% | +135 bps | -425 bps | improving |
+| standardized-cet1-rati | **Standardized CET1 Ratio** | 12.4% | Not disclosed in snapshot | -50 bps | deteriorating |
+| reaction | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | +0.2% 5D ex · 2.38x vol |
+
+:::note id=revenue role=driver label="Revenue"
+YoY growth is Equities-financing and incentive-fee driven; the -8.2% QoQ step-down from a record 2Q26 base is the key Q4 run-rate signal. [S1] [S3] [S4] [S15]
+:::
+
+:::note id=net-income role=driver label="Net Income"
+Net income growth trailed pre-tax growth (29.2% vs 29.9%) on the higher tax rate; the 20.1% QoQ decline exceeded the 8.2% revenue drop, evidencing negative incremental margins. [S1] [S6] [S15]
+:::
+
+:::note id=diluted-eps role=driver label="Diluted EPS"
+Roughly a third of YoY EPS growth is share-count-driven; buybacks are now explicitly subordinate to franchise capital deployment in the 2027 framework. [S1] [S3] [S15] [S121]
+:::
+
+:::note id=net-margin role=driver label="Net Margin"
+YoY expansion is genuine operating leverage; the 425 bps QoQ compression reflects the revenue step-down against a largely fixed cost base and a higher tax rate. [S1] [S15]
+:::
+
+:::note id=reaction role=watch label="Tape Reaction"
+Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions — a muted reception for a quarter whose strength was concentrated in Equities financing and incentive fees rather than the IB backlog. [S2]
+:::
+:::
 ````
 
 ### Safe Agent Editing via MCP (`smd-mcp`)
@@ -189,9 +225,9 @@ Building a custom local viewer, TUI, VS Code extension, PDF/transcript converter
 
 [`llm.txt`](llm.txt) is a compact, self-contained implementation blueprint covering:
 
-- **Canonical v0.2 format & legacy alias rules** (`_id`/`block_id`/`id`, `section_type`/`type`, `plate_id`)
+- **Canonical v0.2 format & legacy alias rules** (`_id`/`block_id`/`id`, `section_type`/`type`, inline `:::figure` plates)
 - **Language-agnostic parser algorithm** (brace-matched JSON extraction, optional `---`, duplicate ID checks, fence safety)
-- **Local viewer blueprint** (block cards, highlights, `@plate` projection, SMD/Raw/JSON toggle, upload/paste/download, iframe sandboxing)
+- **Local viewer blueprint** (block cards, highlights, `:::figure` / `:::chart` / `:::note` plate rendering, SMD/Raw/JSON toggle, upload/paste/download, iframe sandboxing)
 - **Converter recipes** (Markdown, PDF fallback chain, transcripts, web/HTML, Slack/issues/CSV, sidecar `.annotations.smd`)
 - **SQLite + FTS5 schema & hybrid RAG pattern** (idempotent `(doc_id, block_id)` keying + triggers)
 - **Agent note-taking conventions & `smd-mcp` tool contract**
@@ -203,9 +239,9 @@ Building a custom local viewer, TUI, VS Code extension, PDF/transcript converter
 
 | Construct | Role | Required Keys | Notes |
 |---|---|---|---|
-| `@document` | File-level metadata + optional title preamble | — | At most once, at top of file; preamble is plain text before the first `@block` or `@plate` |
+| `@document` | File-level metadata + optional title preamble | — | At most once, at top of file; preamble is plain text before the first `@block` |
 | `@block` | Atomic, addressable content unit | `_id` | Unique per file; `section_type`, `datetime`, `sources`, `tags` recommended (`---` optional) |
-| `@plate` | Declarative layout / view / widget container | `plate_id`, `plate_type` | Binds via `source_blocks`, `query`, or inline body; never mutates referenced blocks |
+| `:::figure` | Inline plate inside a `@block` body | `id`, `kind` | Contains `title`/`caption`/`source`, optional `:::chart` flags, table, and row-linked `:::note` commentary |
 | `=== {json} text ===` | Inline highlight / analyst mark | Valid JSON object | Non-overlapping; `sentiment_score` typically `-1.0` to `1.0` |
 | ```` ```lang ```` | Typed segment inside block body | — | e.g., `thought`, `action_item`, `html`, `svg`, `chart`, `python`, `json` |
 
@@ -264,14 +300,14 @@ facets = idx.facets()
 | Path | Role |
 |------|------|
 | [`llm.txt`](llm.txt) | Agent-ready guide for building local viewers, converters, indexers, and notes |
-| [`SPECIFICATION.md`](SPECIFICATION.md) | Normative format specification (v0.2, FIRE-aligned; includes `@plate` and indexing) |
-| [`index.html`](index.html) | Standalone GitHub Pages viewer (upload `.smd`/`.md`, paste, convert, compare, download) |
-| [`src/structured_markdown/parser.py`](src/structured_markdown/parser.py) | Reference parser (`@document`, `@block`, `@plate`) |
+| [`SPECIFICATION.md`](SPECIFICATION.md) | Normative format specification (v0.2, FIRE-aligned; includes `:::figure` plates and indexing) |
+| [`index.html`](index.html) | Standalone GitHub Pages viewer (upload `.smd`/`.md`, interactive `:::figure` plates, compare, download) |
+| [`src/structured_markdown/parser.py`](src/structured_markdown/parser.py) | Reference parser (`@document`, `@block`) |
 | [`src/structured_markdown/converter.py`](src/structured_markdown/converter.py) | Markdown (`.md`/`.txt`) and PDF (`.pdf`) → `.smd` converter |
 | [`src/structured_markdown/indexer.py`](src/structured_markdown/indexer.py) | SQLite + FTS5 chunk index with faceted search |
 | [`src/structured_markdown/harness.py`](src/structured_markdown/harness.py) | Controlled agent harness + MCP server (`SMDAgent`, `smd-mcp`) |
-| [`examples/`](examples/) | Sample `.smd` documents: transcripts, agent/human notes, PDF annotation sidecar, RAG financial report, and widget profile |
-| [`tests/`](tests/) | Unit tests for parser, `@plate`, converters, and indexer |
+| [`examples/`](examples/) | Sample `.smd` documents: transcripts, agent/human notes, PDF annotation sidecar, RAG financial report, `GS.US` `:::figure` plate, and widget profile |
+| [`tests/`](tests/) | Unit tests for parser, converters, and indexer |
 | [`assets/`](assets/) | Light/dark logo banners and architecture diagrams |
 
 ---

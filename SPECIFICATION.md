@@ -17,13 +17,12 @@ Plain Markdown treats a file as one flat text stream. Every downstream tool—an
 
 1. **One file, self-describing entities.** An SMD file is a UTF-8 text document made of:
    - Optional **`@document`** — file-level JSON metadata and an optional **title preamble**.
-   - Zero or more **`@block`** sections — addressable JSON metadata + Markdown body.
-   - Zero or more **`@plate`** sections — declarative presentation/layout templates over blocks.
+   - Zero or more **`@block`** sections — addressable JSON metadata + Markdown body (which may include inline **`:::figure`** plates).
 2. **Three layers in one artifact.**
    - **Human layer** — clean, familiar Markdown in every body.
    - **Machine layer** — strict RFC 8259 JSON headers for deterministic parsing, filtering, and indexing.
    - **Memory / state layer** — stable block IDs (`_id`) allow patching, enriching, and indexing individual blocks without rewriting the whole file.
-3. **Minimal syntax.** Each `@`-directive starts at column 0. JSON headers are a single object `{ ... }` immediately after the directive line. A line containing only `---` may appear after JSON to separate metadata from prose (common after `@document` and optional after `@block` / `@plate`).
+3. **Minimal syntax.** Each `@`-directive (`@document`, `@block`) starts at column 0. JSON headers are a single object `{ ... }` immediately after the directive line. A line containing only `---` may appear after JSON to separate metadata from prose (common after `@document` and optional after `@block`).
 4. **Line endings & extensibility.** Line endings MAY be LF or CRLF; parsers normalize before splitting. There is no required global schema file—parsers treat unknown JSON keys as opaque application data.
 
 ### Converting from Markdown and PDF
@@ -52,10 +51,6 @@ Block body (markdown, fences, inline annotations)
 @block
 { "_id": "2", "section_type": "observation" }
 Body may follow JSON directly when --- is omitted
-
-@plate
-{ "plate_id": "plate-summary", "plate_type": "card", "source_blocks": ["8b1e2f4a-0c3d-4e5f-9a0b-1c2d3e4f5a6b"] }
----
 ```
 
 ### 2.1 `@document`
@@ -73,7 +68,7 @@ Body may follow JSON directly when --- is omitted
 
 Additional keys (ticker, company name, viewer `styles` / `filters`, `meta`, etc.) are allowed.
 
-**Title preamble:** Text after `@document` JSON (and optional `---`) until the first `@block` or `@plate`. Shown as the document title in FIRE; not indexed as its own block.
+**Title preamble:** Text after `@document` JSON (and optional `---`) until the first `@block`. Shown as the document title in FIRE; not indexed as its own block.
 
 ### 2.2 `@block`
 
@@ -107,48 +102,56 @@ Header-level highlight bundles are **not** part of v0.2; use inline marks or sid
 ### 2.4 Formal grammar (EBNF)
 
 ```ebnf
-smd_file    = [ document ] , { block | plate } , EOF ;
+smd_file    = [ document ] , { block } , EOF ;
 document    = "@document" , ws , json_object , [ separator ] , preamble ;
 block       = "@block"    , ws , json_object , [ separator ] , body ;
-plate       = "@plate"    , ws , json_object , [ separator ] , body ;
 separator   = newline , "---" , [ newline ] ;
 json_object = valid_rfc8259_json_object ;
 ```
 
 ---
 
-## 3. Plates (`@plate` and `:::figure` / `:::plate`)
+## 3. Inline Plates (`:::figure`, `:::chart`, `:::note`)
 
-A **plate** is a declarative presentation, layout, or widget container that separates **content and structure** (`@block`) from **visual projection** (`@plate`).
+There is **no** top-level `@plate` directive in SMD. A **plate** is an inline fenced directive block (`:::figure` … `:::`) written directly inside a `@block` body to pair structured tables/charts with display options and row-linked commentary.
 
-Two forms are used in practice:
+### 3.1 Example plate
 
-1. **Top-level `@plate` entity** — references one or more blocks (or a query) and describes how a viewer should compose them.
-2. **Inline fenced plate (`:::figure` … `:::` / `:::plate` … `:::`)** — used inside block bodies in FIRE for figures, charts, tables, and embedded widgets.
+```markdown
+:::figure id=fig-headline-snapshot kind=table
+title: GS.US — Q3 FY2026 Snapshot
+caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Click numbered row markers for commentary.
+source: Financial facts ledger, company release, earnings reaction tape
 
-### 3.1 `@plate` JSON schema
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
 
-| Key | Purpose |
-|-----|---------|
-| `plate_id` | **Required.** Unique among `@plate` entities in the file (`_id` / `id` accepted as fallback). |
-| `plate_type` | **Required.** e.g. `table`, `chart`, `card`, `grid`, `kpi`, `embed`, `timeline`, `qa_thread`. |
-| `title` | Optional heading for the rendered plate. |
-| `source_blocks` | Optional ordered list of block IDs (`_id`) to project into the plate. |
-| `query` | Optional declarative filter object evaluated against the document or index. |
-| `layout` | Optional layout hint (`stack`, `grid-2`, `horizontal`, `tabbed`, or object). |
-| `params` | Optional renderer-specific configuration object. |
+| id | Metric | Actual | YoY | QoQ | Signal |
+|---|---|---:|---:|---:|---|
+| revenue | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
+| reaction | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | +0.2% 5D ex · 2.38x vol |
 
-### 3.2 Binding modes
+:::note id=revenue role=driver label="Revenue"
+YoY growth is Equities-financing and incentive-fee driven; the -8.2% QoQ step-down from a record 2Q26 base is the key Q4 run-rate signal. [S1] [S3] [S4] [S15]
+:::
 
-- **Explicit (`source_blocks`)** — binds a fixed list of block IDs.
-- **Dynamic (`query`)** — selects blocks matching metadata/tags/type rules.
-- **Inline (`body`)** — carries self-contained markup (e.g., fenced `html`, `svg`, `chart`, or Markdown).
+:::note id=reaction role=watch label="Tape Reaction"
+Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions. [S2]
+:::
+:::
+```
 
-### 3.3 Rules
+### 3.2 Plate structure
 
-- `plate_id` MUST be unique within a document.
-- Plates MUST NOT mutate referenced `@block` headers or bodies.
-- Unknown `plate_type` values MUST NOT cause parse errors; viewers may fall back to displaying the header and body.
+- **Opening line:** `:::figure id=<unique-id> kind=<table|chart|...>` with optional `key=value` / `key="value"` attributes.
+- **Metadata lines:** `title:`, `caption:`, `source:` before the table or nested blocks.
+- **Nested `:::chart` block (optional):** `key: value` display options (`show_table`, `show_notes`, `show_notes_table`).
+- **Data table:** Markdown table whose `id` column matches row-level notes.
+- **Nested `:::note` blocks (optional):** `:::note id=<row-id> role=<driver|watch|risk> label="Display Label"` … `:::`.
+- **Closing line:** matching `:::` at nesting depth 0. Parsers MUST track nested `:::` depth so inner `:::chart` and `:::note` blocks do not close the outer `:::figure`.
 
 ---
 
@@ -156,10 +159,10 @@ Two forms are used in practice:
 
 1. Normalize line endings (`\r\n` / `\r` → `\n`).
 2. Locate `@document` if present; parse the following JSON object with brace matching (strings and escapes respected).
-3. **Preamble** = text from end of document JSON until the first line that is `@block` or `@plate`.
-4. For each `@block` or `@plate`: parse JSON object; consume optional whitespace and a single `---` line; remainder of text until the next `@block`, `@plate`, or EOF is the **body**.
-5. If there is no `@document`, parsing begins at the first `@block` or `@plate`.
-6. Duplicate block IDs in one file are an error for writers and MUST be rejected by strict parsers. Duplicate `plate_id` values MUST likewise be rejected.
+3. **Preamble** = text from end of document JSON until the first line that is `@block`.
+4. For each `@block`: parse JSON object; consume optional whitespace and a single `---` line; remainder of text until the next `@block` or EOF is the **body**.
+5. If there is no `@document`, parsing begins at the first `@block`.
+6. Duplicate block IDs in one file are an error for writers and MUST be rejected by strict parsers.
 
 ---
 
@@ -226,10 +229,10 @@ Relationships are expressed via metadata, links in markdown, and app-level index
 
 This repository ships:
 
-- `parse_smd` / `parse_file` — Python parser (`@document`, `@block`, `@plate`)
+- `parse_smd` / `parse_file` — Python parser (`@document`, `@block`)
 - `markdown_to_smd` / `pdf_to_smd` / `convert_file` — Markdown and PDF converters
 - `SMDIndexer` — SQLite + FTS5 chunk & facet indexer
-- `index.html` — standalone browser viewer for GitHub Pages (supports `.smd` / `.md` upload, drag-and-drop, paste, conversion, `.smd` download, JSON view, and `@plate` cards)
+- `index.html` — standalone browser viewer for GitHub Pages (supports `.smd` / `.md` upload, drag-and-drop, interactive `:::figure` plates, `.smd` download, and JSON view)
 - `smd` CLI — structure inspection and `smd convert`
 - `smd-mcp` — experimental agent harness
 
@@ -239,6 +242,6 @@ Split/serialize behavior SHOULD match FIRE `shell/lib/smd_blocks.py`; when in do
 
 ## 7. Version History
 
-- **v0.2 (2026-12)** — Terminology updated to **Structured Markdown (SMD)**; added basics section, `@plate` model alongside `:::figure` plates, SQLite + FTS5 indexing spec, and PDF/Markdown converter docs.
+- **v0.2 (2026-12)** — Terminology updated to **Structured Markdown (SMD)**; clarified that plates are inline `:::figure` / `:::chart` / `:::note` blocks (no top-level `@plate`); added SQLite + FTS5 indexing spec and PDF/Markdown converter docs.
 - **v0.2 (2026-09)** — `@document` preamble, `_id`, `section_type`, `document_type`, optional block `---`, inline `===` annotations.
 - **v0.1 (2026-06)** — Superseded public draft (graph-theory experiment; not used in FIRE).

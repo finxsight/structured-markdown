@@ -106,6 +106,57 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .body-text th { background: #f8fafc; font-weight: 600; color: #1e293b; }
 .body-text td.num, .body-text th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .body-text h3 { font-size: 15px; color: #1a1a2e; margin: 4px 0 8px 0; }
+
+/* ---- INLINE :::figure PLATES ---- */
+.figure-plate { margin: 14px 16px; border: 1px solid #d5dbe8; border-radius: 10px;
+    background: #fff; overflow: hidden; box-shadow: 0 1px 4px rgba(26,26,46,0.05); }
+.fig-header { padding: 12px 16px; background: linear-gradient(135deg, #f8faff, #f2f5fc);
+    border-bottom: 1px solid #e2e8f0; }
+.fig-header-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.fig-badge { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+    padding: 2px 8px; border-radius: 999px; background: #0f766e; color: #fff; }
+.fig-id { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 11px; color: #4a6cf7; font-weight: 600; }
+.fig-title { font-size: 15px; font-weight: 700; color: #14182d; }
+.fig-caption { font-size: 12.5px; color: #475569; margin-top: 2px; }
+.fig-table-wrap { overflow-x: auto; }
+.fig-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fig-table th, .fig-table td { padding: 9px 12px; border-bottom: 1px solid #edf0f5; text-align: left; vertical-align: middle; }
+.fig-table th { background: #f8fafc; font-size: 11.5px; font-weight: 700; color: #334155;
+    text-transform: uppercase; letter-spacing: 0.4px; }
+.fig-table th.num, .fig-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.fig-table tr:last-child td { border-bottom: none; }
+.fig-table tr:hover td { background: #fafcff; }
+.row-marker { display: inline-flex; align-items: center; justify-content: center;
+    width: 19px; height: 19px; margin-left: 6px; border-radius: 50%; border: none;
+    background: #eef2ff; color: #3550d4; font-size: 10.5px; font-weight: 700;
+    cursor: pointer; vertical-align: middle; transition: all 0.15s; }
+.row-marker:hover, .row-marker.active { background: #4a6cf7; color: #fff; transform: scale(1.08); }
+.signal-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+    font-weight: 600; white-space: nowrap; }
+.signal-improving { background: #e8f7ee; color: #166534; }
+.signal-deteriorating { background: #fee2e2; color: #991b1b; }
+.signal-watch, .signal-neutral { background: #fef3c7; color: #92400e; }
+.fig-notes { padding: 12px 16px; background: #fafbfe; border-top: 1px solid #e2e8f0;
+    display: grid; gap: 8px; }
+.fig-notes-heading { font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+    color: #64748b; font-weight: 700; margin-bottom: 2px; }
+.fig-note { padding: 9px 12px; border-radius: 7px; border: 1px solid #e2e8f0;
+    border-left: 3px solid #4a6cf7; background: #fff; font-size: 12.5px; line-height: 1.55;
+    color: #334155; transition: all 0.2s; }
+.fig-note.role-watch { border-left-color: #d97706; }
+.fig-note.role-risk { border-left-color: #dc2626; }
+.fig-note.active { background: #eef2ff; border-color: #93a8ff; box-shadow: 0 0 0 2px rgba(74,108,247,0.18); }
+.fig-note-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; flex-wrap: wrap; }
+.fig-note-num { display: inline-flex; align-items: center; justify-content: center;
+    width: 17px; height: 17px; border-radius: 50%; background: #4a6cf7; color: #fff;
+    font-size: 10px; font-weight: 700; }
+.fig-note-label { font-weight: 700; color: #1e293b; font-size: 12.5px; }
+.fig-note-role { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px;
+    padding: 1px 6px; border-radius: 999px; background: #eef2ff; color: #3550d4; font-weight: 700; }
+.fig-note.role-watch .fig-note-role { background: #fef3c7; color: #92400e; }
+.fig-note.role-risk .fig-note-role { background: #fee2e2; color: #991b1b; }
+.fig-source { padding: 7px 16px; background: #f4f6fa; border-top: 1px solid #e2e8f0;
+    font-size: 11px; color: #64748b; }
 mark.inline-highlight { border-radius: 3px; padding: 1px 3px;
   color: inherit; background-color: transparent; }
 mark.inline-highlight:hover { filter: brightness(0.92); }
@@ -349,9 +400,12 @@ mark.inline-highlight:hover { filter: brightness(0.92); }
         <span class="icon">📝</span> 10-K Annotation Sidecar
       </button>
 
-      <div class="example-group-label">RAG Intermediary</div>
+      <div class="example-group-label">RAG Intermediary &amp; Plates</div>
       <button class="template-btn" onclick="loadPath('examples/financial_report_rag.smd')">
         <span class="icon">🗂️</span> Financial Report (RAG Chunks)
+      </button>
+      <button class="template-btn" onclick="loadPath('examples/gs_q3_fy2026_snapshot.smd')">
+        <span class="icon">📋</span> GS.US Snapshot (:::figure Plate)
       </button>
       <button class="template-btn" onclick="loadPath('examples/AAPL_profile_with_chart.smd')">
         <span class="icon">📈</span> AAPL Profile (Widgets)
@@ -395,7 +449,7 @@ mark.inline-highlight:hover { filter: brightness(0.92); }
     </div>
     <div class="modal-body">
       <div style="font-size:12px;color:#555;">
-        If the text contains <code>@document</code>, <code>@block</code>, or <code>@plate</code> headers, it is parsed directly as SMD.
+        If the text contains <code>@document</code> or <code>@block</code> headers, it is parsed directly as SMD.
         Otherwise, it is automatically converted from plain Markdown into addressable <code>@block</code> entities.
       </div>
       <textarea id="paste-textarea" placeholder="# My Note&#10;&#10;## Section 1&#10;Paste Markdown or SMD here..."></textarea>
@@ -515,6 +569,213 @@ function extractJsonObject(text) {
   return null;
 }
 
+function splitFigureDirectives(text) {
+  const lines = text.split('\n');
+  const segments = [];
+  let buf = [];
+  let i = 0;
+  const flushBuf = () => {
+    const joined = buf.join('\n');
+    if (joined.trim()) segments.push({ type: 'markdown', content: joined });
+    buf = [];
+  };
+  while (i < lines.length) {
+    if (/^:::figure\b/.test(lines[i].trim())) {
+      flushBuf();
+      const figLines = [lines[i]];
+      let depth = 1;
+      i++;
+      while (i < lines.length && depth > 0) {
+        const tr = lines[i].trim();
+        if (/^:::[a-zA-Z][\w-]*\b/.test(tr)) depth++;
+        else if (tr === ':::') depth--;
+        figLines.push(lines[i]);
+        i++;
+      }
+      segments.push({ type: 'figure', content: figLines.join('\n') });
+    } else {
+      buf.push(lines[i]);
+      i++;
+    }
+  }
+  flushBuf();
+  return segments;
+}
+
+function parseDirectiveAttrs(headerLine) {
+  const attrs = {};
+  const re = /([a-zA-Z_][\w-]*)=(?:"([^"]*)"|(\S+))/g;
+  let m;
+  while ((m = re.exec(headerLine)) !== null) {
+    attrs[m[1]] = m[2] !== undefined ? m[2] : m[3];
+  }
+  return attrs;
+}
+
+function parseFigurePlate(raw) {
+  const lines = raw.replace(/\r\n/g, '\n').split('\n');
+  const headerAttrs = parseDirectiveAttrs(lines[0] || '');
+  const meta = {};
+  const chartOpts = { show_table: true, show_notes: true, show_notes_table: true };
+  const notes = [];
+  const tableLines = [];
+  const extraLines = [];
+
+  // Strip outer :::figure and matching closing :::
+  let endIdx = lines.length;
+  if (endIdx > 1 && lines[endIdx - 1].trim() === ':::') endIdx--;
+
+  let i = 1;
+  while (i < endIdx) {
+    const tr = lines[i].trim();
+    if (/^:::chart\b/.test(tr)) {
+      i++;
+      while (i < endIdx && lines[i].trim() !== ':::') {
+        const kv = lines[i].match(/^\s*([a-zA-Z_][\w-]*)\s*:\s*(.+?)\s*$/);
+        if (kv) chartOpts[kv[1]] = kv[2] === 'true' ? true : kv[2] === 'false' ? false : kv[2];
+        i++;
+      }
+      i++;
+      continue;
+    }
+    if (/^:::note\b/.test(tr)) {
+      const nAttrs = parseDirectiveAttrs(tr);
+      const body = [];
+      i++;
+      while (i < endIdx && lines[i].trim() !== ':::') {
+        body.push(lines[i]);
+        i++;
+      }
+      i++;
+      notes.push({
+        id: nAttrs.id || '',
+        role: nAttrs.role || 'note',
+        label: nAttrs.label || nAttrs.id || 'Note',
+        body: body.join('\n').trim(),
+      });
+      continue;
+    }
+    if (tr.startsWith('|')) {
+      tableLines.push(lines[i]);
+      i++;
+      continue;
+    }
+    if (!tableLines.length && !notes.length) {
+      const m = tr.match(/^(title|caption|source)\s*:\s*(.+)$/i);
+      if (m) {
+        meta[m[1].toLowerCase()] = m[2].trim();
+        i++;
+        continue;
+      }
+    }
+    if (tr) extraLines.push(lines[i]);
+    i++;
+  }
+
+  // Parse markdown table
+  let table = null;
+  if (tableLines.length >= 2 && /^\|[\s:|-]+\|?\s*$/.test(tableLines[1].trim())) {
+    const splitRow = row => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+    const headers = splitRow(tableLines[0]);
+    const aligns = splitRow(tableLines[1]).map(c => c.endsWith(':') && !c.startsWith(':') ? 'num' : '');
+    const rows = tableLines.slice(2).map(splitRow);
+    table = { headers, aligns, rows };
+  }
+
+  return {
+    id: headerAttrs.id || 'figure',
+    kind: headerAttrs.kind || 'table',
+    title: meta.title || headerAttrs.title || '',
+    caption: meta.caption || '',
+    source: meta.source || '',
+    chartOpts,
+    table,
+    notes,
+    extra: extraLines.join('\n').trim(),
+  };
+}
+
+function focusFigureNote(figId, noteId) {
+  const plate = document.querySelector(`[data-fig-id="${CSS.escape(figId)}"]`);
+  if (!plate) return;
+  plate.querySelectorAll('.fig-note.active, .row-marker.active').forEach(el => el.classList.remove('active'));
+  const noteEl = plate.querySelector(`[data-note-id="${CSS.escape(noteId)}"]`);
+  const btnEl = plate.querySelector(`[data-marker-id="${CSS.escape(noteId)}"]`);
+  if (btnEl) btnEl.classList.add('active');
+  if (noteEl) {
+    noteEl.classList.add('active');
+    noteEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function renderFigurePlate(fig) {
+  const noteIndex = new Map();
+  fig.notes.forEach((n, idx) => { if (n.id) noteIndex.set(n.id, idx + 1); });
+
+  let tableHtml = '';
+  if (fig.chartOpts.show_table !== false && fig.table) {
+    const idCol = fig.table.headers.findIndex(h => h.toLowerCase() === 'id');
+    const visibleCols = fig.table.headers
+      .map((h, idx) => ({ h, idx, align: fig.table.aligns[idx] || '' }))
+      .filter(c => c.idx !== idCol);
+    const sigCol = fig.table.headers.findIndex(h => h.toLowerCase() === 'signal');
+
+    tableHtml = `<div class="fig-table-wrap"><table class="fig-table"><thead><tr>` +
+      visibleCols.map(c => `<th class="${c.align}">${esc(c.h)}</th>`).join('') +
+      `</tr></thead><tbody>` +
+      fig.table.rows.map(row => {
+        const rowId = idCol >= 0 ? (row[idCol] || '').trim() : '';
+        const markerNum = rowId && noteIndex.has(rowId) ? noteIndex.get(rowId) : null;
+        return `<tr>` + visibleCols.map((c, vi) => {
+          const val = row[c.idx] || '';
+          if (c.idx === sigCol) {
+            const low = val.trim().toLowerCase();
+            if (['improving', 'deteriorating', 'watch', 'neutral'].includes(low)) {
+              return `<td class="${c.align}"><span class="signal-pill signal-${low}">${esc(val.trim())}</span></td>`;
+            }
+          }
+          const markerHtml = (vi === 0 && markerNum !== null)
+            ? `<button type="button" class="row-marker" data-marker-id="${escAttr(rowId)}" title="Jump to commentary #${markerNum}" onclick="focusFigureNote('${escAttr(fig.id)}','${escAttr(rowId)}')">${markerNum}</button>`
+            : '';
+          return `<td class="${c.align}">${simpleMDInline(val)}${markerHtml}</td>`;
+        }).join('') + `</tr>`;
+      }).join('') +
+      `</tbody></table></div>`;
+  }
+
+  let notesHtml = '';
+  if (fig.chartOpts.show_notes !== false && fig.notes.length) {
+    notesHtml = `<div class="fig-notes"><div class="fig-notes-heading">Commentary Notes (${fig.notes.length})</div>` +
+      fig.notes.map((n, idx) => {
+        const roleCls = n.role === 'watch' ? 'role-watch' : (n.role === 'risk' ? 'role-risk' : '');
+        return `<div class="fig-note ${roleCls}" data-note-id="${escAttr(n.id)}">
+          <div class="fig-note-head">
+            <span class="fig-note-num">${idx + 1}</span>
+            <span class="fig-note-label">${esc(n.label)}</span>
+            <span class="fig-note-role">${esc(n.role)}</span>
+          </div>
+          <div>${simpleMDInline(n.body)}</div>
+        </div>`;
+      }).join('') +
+      `</div>`;
+  }
+
+  return `<div class="figure-plate" data-fig-id="${escAttr(fig.id)}">
+    <div class="fig-header">
+      <div class="fig-header-top">
+        <span class="fig-badge">FIGURE · ${esc(fig.kind)}</span>
+        <span class="fig-id">${esc(fig.id)}</span>
+      </div>
+      ${fig.title ? `<div class="fig-title">${esc(fig.title)}</div>` : ''}
+      ${fig.caption ? `<div class="fig-caption">${esc(fig.caption)}</div>` : ''}
+    </div>
+    ${tableHtml}
+    ${fig.extra ? `<div class="body-text">${simpleMD(fig.extra)}</div>` : ''}
+    ${notesHtml}
+    ${fig.source ? `<div class="fig-source"><strong>Source:</strong> ${esc(fig.source)}</div>` : ''}
+  </div>`;
+}
+
 function parseBodySegments(bodyText) {
   const fencedBlock = /```(\w*)\n([\s\S]*?)```/g;
   const segments = [];
@@ -522,15 +783,13 @@ function parseBodySegments(bodyText) {
   let match;
   while ((match = fencedBlock.exec(bodyText)) !== null) {
     if (match.index > lastEnd) {
-      const t = bodyText.substring(lastEnd, match.index).trim();
-      if (t) segments.push({ type: 'markdown', content: bodyText.substring(lastEnd, match.index) });
+      segments.push(...splitFigureDirectives(bodyText.substring(lastEnd, match.index)));
     }
     segments.push({ type: match[1] || 'unknown', content: match[2] });
     lastEnd = match.index + match[0].length;
   }
   if (lastEnd < bodyText.length) {
-    const t = bodyText.substring(lastEnd).trim();
-    if (t) segments.push({ type: 'markdown', content: bodyText.substring(lastEnd) });
+    segments.push(...splitFigureDirectives(bodyText.substring(lastEnd)));
   }
   return segments;
 }
@@ -1297,6 +1556,9 @@ function renderBlock(block, index) {
   const hasAnySegments = block.segments.length > 0;
   const contentHtml = hasAnySegments
     ? block.segments.map(s => {
+        if (s.type === 'figure') {
+          return renderFigurePlate(parseFigurePlate(s.content));
+        }
         if (s.type === 'markdown') {
           // Chart blocks: compact heading with minimal padding
           if (isChart) {
@@ -2066,7 +2328,7 @@ function loadTextContent(rawInput, sourceName = 'pasted.md') {
   const smdText = isSMD ? rawInput : markdownToSMD(rawInput, sourceName);
   const parsed = parseSMD(smdText);
   if (!parsed.blocks.length && !parsed.plates.length) {
-    alert('Could not parse any @block or @plate entities from this input.');
+    alert('Could not parse any @block entities from this input.');
     return;
   }
   currentDownloadName = sourceName.replace(/\.(md|markdown|txt)$/i, '') + '.smd';

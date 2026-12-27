@@ -64,8 +64,8 @@
     <text x="32" y="122" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#94a3b8">Markdown prose · ```fences``` · === marks ===</text>
 
     <rect x="18" y="138" width="304" height="32" rx="8" fill="#102926" stroke="#1e6150" stroke-width="1"/>
-    <text x="32" y="158" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" font-weight="700" fill="#34d399">@plate</text>
-    <text x="90" y="158" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#a7f3d0">declarative views &amp; widgets</text>
+    <text x="32" y="158" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" font-weight="700" fill="#34d399">:::figure</text>
+    <text x="108" y="158" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#a7f3d0">tables, :::chart &amp; :::note plates</text>
   </g>
 
   <!-- Arrows center -> right -->

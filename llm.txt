@@ -21,7 +21,8 @@ This file is a self-contained guide for AI agents that want to:
 An SMD file is UTF-8 plain text containing:
 - Zero or one `@document` header + optional plain-text **title preamble**.
 - Zero or more `@block` entities (atomic, addressable units of content).
-- Zero or more `@plate` entities (declarative layout/view projections over blocks).
+
+There is **no** top-level `@plate` directive. Plates are **inline fenced `:::figure` containers** inside a `@block` body (containing optional `:::chart` display flags, Markdown tables, and row-linked `:::note` commentary).
 
 ````smd
 @document
@@ -49,16 +50,30 @@ Gross margin expanded 140bp YoY. See #pricing for follow-ups.
 Verify Q4 regional mix breakdown against 10-Q filing.
 ```
 
-@plate
-{
-  "plate_id": "plate-summary",
-  "plate_type": "card",
-  "title": "Executive Summary",
-  "source_blocks": ["note-001"],
-  "layout": "stack"
-}
----
-Declarative summary view referencing note-001.
+:::figure id=fig-headline-snapshot kind=table
+title: GS.US — Q3 FY2026 Snapshot
+caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Click numbered row markers for commentary.
+source: Financial facts ledger, company release, earnings reaction tape
+
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
+
+| id | Metric | Actual | YoY | QoQ | Signal |
+|---|---|---:|---:|---:|---|
+| revenue | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
+| reaction | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | +0.2% 5D ex · 2.38x vol |
+
+:::note id=revenue role=driver label="Revenue"
+YoY growth is Equities-financing and incentive-fee driven; the -8.2% QoQ step-down from a record 2Q26 base is the key Q4 run-rate signal. [S1] [S3] [S4] [S15]
+:::
+
+:::note id=reaction role=watch label="Tape Reaction"
+Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions. [S2]
+:::
+:::
 ````
 
 ### Canonical vs. Legacy Header Keys
@@ -70,11 +85,12 @@ Parsers MUST accept canonical v0.2 keys and SHOULD accept legacy aliases for com
   - Identity (required, unique per file): `_id` (preferred; UUID or numeric/slug string), aliases: `block_id`, `id`.
   - Kind: `section_type` (preferred; `lowercase_with_underscores`), aliases: `type`, `block_type`.
   - Optional: `datetime`, `sources` (list of paths/URIs), `tags` (list of strings), `speaker`, `sentiment`, `indexing`, `title`, `page`, `position`.
-- `@plate` keys:
-  - Identity (required, unique among plates): `plate_id` (preferred), aliases: `_id`, `id`.
-  - Kind (required): `plate_type` (e.g., `table`, `chart`, `card`, `grid`, `kpi`, `embed`, `timeline`, `qa_thread`).
-  - Optional: `title`, `source_blocks` (ordered list of `_id`), `query` (filter object), `layout` (`stack`, `grid-2`, `horizontal`, `tabbed`, or object), `params` (renderer config).
-  - Note: Unknown `plate_type` values MUST NOT cause parse errors; fall back to displaying header + body.
+- Inline plates (inside `@block` body — **not** a top-level directive):
+  - Outer container: `:::figure id=<fig-id> kind=table` … closing `:::`.
+  - Metadata lines right after opening line: `title: ...`, `caption: ...`, `source: ...`.
+  - Optional nested `:::chart` … `:::` block with boolean display flags (`show_table: true`, `show_notes: true`, `show_notes_table: true`).
+  - Markdown table whose `id` column links each row to a matching `:::note`.
+  - Nested `:::note id=<row-id> role=<driver|watch|risk> label="Display Label"` … `:::` commentary blocks.
 - Inline annotations (inside block body):
   `=== {"comment":"...","sentiment_score":0.6} exact source phrase ===`
   - JSON object between `===` delimiters; `sentiment_score` typically `-1.0` to `1.0`.
@@ -90,7 +106,7 @@ Note on current repo code: `SPECIFICATION.md` recommends `_id` / `section_type` 
 
 | File | Purpose |
 |------|---------|
-| `SPECIFICATION.md` | Normative SMD v0.2 spec, EBNF grammar, `@plate` model, SQLite/FTS5 schema |
+| `SPECIFICATION.md` | Normative SMD v0.2 spec, EBNF grammar, `:::figure` plates, SQLite/FTS5 schema |
 | `index.html` | Standalone browser viewer (zero build step; upload, drag-and-drop, paste, convert, compare, download) |
 | `src/structured_markdown/parser.py` | Reference Python parser (`parse_smd`, `parse_file`, tag helpers) |
 | `src/structured_markdown/converter.py` | Reference Markdown & PDF → `.smd` converter (`markdown_to_smd`, `pdf_to_smd`, `convert_file`) |
@@ -110,14 +126,15 @@ Follow these exact steps in any language (Python, TypeScript/JS, Rust, Go):
 2. **Optional `@document`:** Match `^@document\s*$` (multiline, column 0).
    - If present, locate the leading `{` immediately after the directive line and extract the JSON object using **brace-depth counting** that respects JSON double-quoted strings and `\` escapes. Do NOT use a naive regex like `\{.*?\}` (nested objects and braces in strings will break it).
    - Parse with a strict RFC 8259 JSON parser.
-   - `preamble` = text from end of document JSON until the first line matching `^@(?:block|plate)\s*$` (strip optional leading `---\n` and trim).
-3. **Iterate entities:** Repeatedly match `^@(block|plate)\s*$` at column 0.
+   - `preamble` = text from end of document JSON until the first line matching `^@block\s*$` (strip optional leading `---\n` and trim).
+3. **Iterate blocks:** Repeatedly match `^@block\s*$` at column 0.
    - Extract the following `{ ... }` JSON object with the same brace-matching scanner. Fail cleanly if missing or invalid JSON.
-   - Consume optional leading whitespace and a single `---\s*\n?` separator line. (The `---` after `@block` / `@plate` JSON is OPTIONAL.)
-   - `body` = text up to the next `^@(block|plate)\s*$` or EOF, trimmed.
+   - Consume optional leading whitespace and a single `---\s*\n?` separator line. (The `---` after `@block` JSON is OPTIONAL.)
+   - `body` = text up to the next `^@block\s*$` or EOF, trimmed.
    - Watch out for `@block` appearing inside a fenced code block if building a strict parser; for production hardening, skip directive matches while inside triple-backtick fences.
-4. **Validate uniqueness:** Reject duplicate block IDs (`_id` / `block_id` / `id`) within a document, and reject duplicate `plate_id` values among plates. (Use separate sets for blocks and plates.)
+4. **Validate uniqueness:** Reject duplicate block IDs (`_id` / `block_id` / `id`) within a document.
 5. **Parse body segments (optional layer):**
+   - Split inline `:::figure ... :::` containers (tracking nested `:::` depth so inner `:::chart` and `:::note` blocks don't close the outer figure prematurely).
    - Split fenced blocks matching `` ```(\w*)\n(.*?)``` `` (DOTALL) into typed segments (`markdown`, `thought`, `action_item`, `html`, etc.).
    - Extract inline annotations matching `===\s*(\{.*?\})\s+(.*?)\s*===` (parse JSON; preserve non-overlapping order).
    - Extract `#hashtags` from prose (ignoring headings `# ` and URL anchors) if supporting body-level tags.
@@ -140,21 +157,23 @@ When building your own local viewer (single-file HTML, React/Vite/Next, Electron
 ### Core Feature Checklist
 1. **File ingestion:**
    - Local file picker & drag-and-drop for `.smd`, `.md`, `.markdown`, `.txt`.
-   - Paste modal: if text contains `@document`, `@block`, or `@plate` at line start, parse as SMD directly; otherwise auto-convert from Markdown.
+   - Paste modal: if text contains `@document` or `@block` at line start, parse as SMD directly; otherwise auto-convert from Markdown.
    - Watch/reload mode (for local dev servers or TUI tools) so live agent edits appear immediately.
 2. **Three-view switcher:**
-   - **Rendered (SMD)** — card per `@block` + `@plate` projection cards.
+   - **Rendered (SMD)** — card per `@block`, with inline `:::figure` plates rendered inside their owning block.
    - **Raw** — exact source `.smd` text in monospace.
-   - **JSON** — parsed AST (`docHeader`, `preamble`, `blocks`, `plates`).
+   - **JSON** — parsed AST (`docHeader`, `preamble`, `blocks`).
 3. **Block card anatomy:**
    - Header bar: `block_id` badge, `section_type` pill, optional `speaker` / `datetime` / sentiment indicator dot.
    - Tag row: clickable chips from `header.tags` plus inline `#hashtags`.
    - Optional summary/highlight/takeaway drawers when `header.enrichment` is present.
    - Body renderer: Markdown prose + styled fenced segments (e.g., distinct accent border for `thought`, `action_item`, `decision`) + inline `=== {meta} text ===` rendered as `<mark>` elements with tooltip showing `comment` and `sentiment_score`.
-4. **`@plate` rendering:**
-   - Render `plate_type`, `plate_id`, `title`, and metadata (`layout`, `source_blocks`, `query`).
-   - For `source_blocks`, resolve IDs to the referenced `@block` cards (respecting `layout`: `stack`, `grid-2`, `horizontal`, `tabbed`).
-   - For unknown `plate_type`, gracefully render header + Markdown body without crashing.
+4. **Inline `:::figure` plate rendering:**
+   - Scan with nesting depth so `:::chart` and `:::note` close inside the outer `:::figure` container.
+   - Render `kind` badge, `id`, `title`, `caption`, and `source` footer.
+   - Hide the table's `id` column and attach clickable numbered row markers (`1`, `2`, ...) matching each row's `id` to its `:::note id=<row-id>` commentary card.
+   - Respect `:::chart` display flags (`show_table`, `show_notes`, `show_notes_table`).
+   - Style `Signal` pills (`improving`, `deteriorating`, `watch`, `neutral`) and `:::note` role badges (`driver`, `watch`, `risk`).
 5. **Navigation & filtering:**
    - Filter chips by `tags`, `section_type`, and sentiment polarity.
    - Full-text search across block bodies and headers.
@@ -267,7 +286,7 @@ When acting as a research, coding, or personal-knowledge agent, write notes as `
 6. **Separate thinking from conclusions:** Put scratch reasoning, open questions, or follow-ups in fenced segments (```` ```thought ````, ```` ```action_item ````, ```` ```evidence ````).
 7. **Annotate verbatim quotes inline:** Use `=== {"comment":"why it matters","sentiment_score":0.5} exact quote ===` rather than losing the link between source text and commentary. Keep marks non-overlapping.
 8. **Patch, don't rewrite:** When updating a note or adding tags/highlights, edit only the target `@block` rather than regenerating the entire file.
-9. **Use `@plate` for rollups:** Keep authoritative facts in `@block`s and define `@plate` views (e.g., `source_blocks` list or `query`) for summaries, dashboards, or handoff digests.
+9. **Use inline `:::figure` plates for structured tables & commentary:** Put `:::figure id=... kind=table` with `:::chart` options and row-linked `:::note` blocks inside the owning `@block` rather than using non-standard top-level directives.
 
 ### Minimal System Prompt Snippet for Note-Taking Agents
 
@@ -309,7 +328,7 @@ Run these checks whenever you implement or modify an SMD parser, converter, view
 # Install editable with optional dependencies
 python -m pip install -e '.[pdf,mcp]'
 
-# Run test suite (parser, @plate, markdown/PDF converters, SQLite/FTS5 indexer)
+# Run test suite (parser, markdown/PDF converters, SQLite/FTS5 indexer)
 python -m pytest tests/ -q
 
 # Inspect an SMD file or emit parsed JSON
@@ -327,6 +346,7 @@ Acceptance checklist for any generated tool:
 - Parses all files in `examples/` without errors.
 - Rejects malformed JSON headers and duplicate block IDs / duplicate plate IDs.
 - Preserves fenced code blocks (including `#` lines and `@block` strings inside fences).
-- Handles both LF and CRLF line endings and optional `---` separators after `@block`/`@plate`.
+- Handles both LF and CRLF line endings and optional `---` separators after `@block`.
+- Parses nested `:::figure` / `:::chart` / `:::note` containers without prematurely closing on inner `:::` lines.
 - Preserves unknown JSON keys untouched on round-trip.
 - Passes round-trip: `parse_smd(convert(input))` succeeds with zero lost sections/pages.

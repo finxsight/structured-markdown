@@ -145,13 +145,32 @@ Cross-reference Note 14 (Commitments & Contingencies) and the FY26 10-K annotati
 ---
 **Agent Session Handoff:** Updated blocks `note-001`, `note-003`, and added links back to the PDF annotation sidecar. All block IDs remain stable so downstream citations and SQLite FTS5 indexes stay synchronized without rewriting prior notes.
 
-@plate
-{
-    "plate_id": "plate-session-handoff",
-    "plate_type": "card",
-    "title": "Session Handoff Summary",
-    "source_blocks": ["note-001", "note-004"],
-    "layout": "stack"
-}
----
-Declarative summary plate projecting the verified finding (`note-001`) and final decision (`note-004`) without duplicating the authoritative blocks above.
+:::figure id=fig-session-handoff kind=table
+title: Session Handoff — Active Thesis Checkpoints
+caption: Click numbered row markers for agent/analyst commentary.
+source: agent_research_notes.smd (note-001..note-004)
+
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
+
+| id | Checkpoint | Status | Trigger | Signal |
+|---|---|---|---|---|
+| margins | **Gross Margin Bridge** | Verified | +140 bps YoY | improving |
+| china | **China Hardware Orders** | Watching | Flat / -5% / +8% | neutral |
+| tariffs | **Tariff Pass-Through Lag** | Open | 2Q fixed-price lag | deteriorating |
+
+:::note id=margins role=driver label="Gross Margin Bridge"
+Two consecutive quarters of expansion confirmed across prepared remarks; re-check FX bridge before raising FY27 target. [note-001]
+:::
+
+:::note id=china role=watch label="China Hardware Orders"
+Sensitivity table pending to test whether recurring services fund R&D even if China hardware remains flat. [note-002]
+:::
+
+:::note id=tariffs role=watch label="Tariff Pass-Through Lag"
+Cross-referenced against FY26 10-K sidecar (`ann-002`); 19% of direct component costs are tariff-exposed. [note-003]
+:::
+:::
