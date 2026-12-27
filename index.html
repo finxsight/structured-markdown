@@ -155,6 +155,32 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
     padding: 1px 6px; border-radius: 999px; background: #eef2ff; color: #3550d4; font-weight: 700; }
 .fig-note.role-watch .fig-note-role { background: #fef3c7; color: #92400e; }
 .fig-note.role-risk .fig-note-role { background: #fee2e2; color: #991b1b; }
+.fig-note.role-context { border-left-color: #64748b; }
+.fig-note.role-context .fig-note-role { background: #f1f5f9; color: #475569; }
+.fig-visual { padding: 14px 16px 10px 16px; border-bottom: 1px solid #edf0f5; background: #fff; }
+.fig-visual svg { width: 100%; height: auto; display: block; }
+.fig-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 11.5px; color: #475569; }
+.fig-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.fig-legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.fig-legend-swatch.line { height: 3px; width: 14px; border-radius: 2px; }
+.fig-timeline { position: relative; display: flex; gap: 10px; overflow-x: auto; padding: 10px 2px 6px 2px; }
+.fig-timeline-item { flex: 1 1 160px; min-width: 140px; position: relative; display: flex; flex-direction: column; align-items: center; }
+.fig-timeline-date { font-size: 10.5px; font-weight: 700; color: #475569; margin-bottom: 6px; text-align: center; }
+.fig-timeline-rail-wrap { position: relative; width: 100%; height: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.fig-timeline-rail-wrap::before { content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 2px; background: #cbd5e1; transform: translateY(-50%); }
+.fig-timeline-dot { position: relative; z-index: 1; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #cbd5e1; }
+.fig-timeline-card { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0; border-top: 3px solid #4a6cf7; background: #f8fafc; font-size: 12px; line-height: 1.4; }
+.fig-timeline-card strong { display: block; color: #0f172a; margin-bottom: 2px; font-size: 12px; }
+.fig-timeline-card span { color: #475569; font-size: 11.5px; }
+.fig-heatmap-table { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 12.5px; }
+.fig-heatmap-table th { padding: 6px 8px; font-size: 11px; color: #475569; font-weight: 700; text-transform: uppercase; text-align: center; }
+.fig-heatmap-table th.lbl { text-align: left; }
+.fig-heatmap-table td.lbl { padding: 7px 10px; font-weight: 600; color: #1e293b; background: #f8fafc; border-radius: 5px; }
+.fig-heatmap-cell { padding: 9px 10px; text-align: center; border-radius: 5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fig-pie-layout { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: center; }
+.fig-pie-legend { display: grid; gap: 7px; min-width: 190px; font-size: 12.5px; color: #334155; }
+.fig-pie-row { display: flex; align-items: center; gap: 8px; }
+.fig-pie-val { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }
 .fig-source { padding: 7px 16px; background: #f4f6fa; border-top: 1px solid #e2e8f0;
     font-size: 11px; color: #64748b; }
 
@@ -406,8 +432,11 @@ mark.inline-highlight:hover { filter: brightness(0.92); }
       <button class="template-btn" onclick="loadPath('examples/financial_report_rag.smd')">
         <span class="icon">🗂️</span> Financial Report (RAG Chunks)
       </button>
+      <button class="template-btn" onclick="loadPath('examples/fire_figure_gallery.smd')">
+        <span class="icon">📊</span> Plate Gallery (All 8 Kinds)
+      </button>
       <button class="template-btn" onclick="loadPath('examples/gs_q3_fy2026_snapshot.smd')">
-        <span class="icon">📋</span> GS.US Snapshot (:::figure Plate)
+        <span class="icon">📋</span> GS.US Snapshot (Table Plate)
       </button>
       <button class="template-btn" onclick="loadPath('examples/AAPL_profile_with_chart.smd')">
         <span class="icon">📈</span> AAPL Profile (Widgets)
@@ -627,6 +656,7 @@ function parseFigurePlate(raw) {
   let endIdx = lines.length;
   if (endIdx > 1 && lines[endIdx - 1].trim() === ':::') endIdx--;
 
+  let seriesColLabel = '';
   let i = 1;
   while (i < endIdx) {
     const tr = lines[i].trim();
@@ -634,7 +664,27 @@ function parseFigurePlate(raw) {
       i++;
       while (i < endIdx && lines[i].trim() !== ':::') {
         const kv = lines[i].match(/^\s*([a-zA-Z_][\w-]*)\s*:\s*(.+?)\s*$/);
-        if (kv) chartOpts[kv[1]] = kv[2] === 'true' ? true : kv[2] === 'false' ? false : kv[2];
+        if (kv) {
+          const val = kv[2].trim();
+          if (val === 'true') chartOpts[kv[1]] = true;
+          else if (val === 'false') chartOpts[kv[1]] = false;
+          else if (val.startsWith('[') && val.endsWith(']')) {
+            chartOpts[kv[1]] = val.slice(1, -1).split(',').map(s => s.trim()).filter(Boolean);
+          } else {
+            chartOpts[kv[1]] = val;
+          }
+        }
+        i++;
+      }
+      i++;
+      continue;
+    }
+    if (/^:::series_column_display_label\b/.test(tr)) {
+      const rest = tr.slice(':::series_column_display_label'.length).trim();
+      if (rest) seriesColLabel = rest;
+      i++;
+      while (i < endIdx && lines[i].trim() !== ':::') {
+        if (!seriesColLabel && lines[i].trim()) seriesColLabel = lines[i].trim();
         i++;
       }
       i++;
@@ -642,6 +692,8 @@ function parseFigurePlate(raw) {
     }
     if (/^:::note\b/.test(tr)) {
       const nAttrs = parseDirectiveAttrs(tr);
+      const rawHook = nAttrs.target || nAttrs.id || '';
+      const [rowId, periodHook] = rawHook.includes('@') ? rawHook.split('@', 2) : [rawHook, ''];
       const body = [];
       i++;
       while (i < endIdx && lines[i].trim() !== ':::') {
@@ -650,9 +702,10 @@ function parseFigurePlate(raw) {
       }
       i++;
       notes.push({
-        id: nAttrs.id || '',
-        role: nAttrs.role || 'note',
-        label: nAttrs.label || nAttrs.id || 'Note',
+        id: rowId.trim(),
+        period: (periodHook || '').trim(),
+        role: nAttrs.role || 'context',
+        label: nAttrs.label || rowId.trim() || 'Note',
         body: body.join('\n').trim(),
       });
       continue;
@@ -663,7 +716,7 @@ function parseFigurePlate(raw) {
       continue;
     }
     if (!tableLines.length && !notes.length) {
-      const m = tr.match(/^(title|caption|source)\s*:\s*(.+)$/i);
+      const m = tr.match(/^(title|unit|caption|source|href|source_url|stack|stack_mode|series_column_display_label)\s*:\s*(.+)$/i);
       if (m) {
         meta[m[1].toLowerCase()] = m[2].trim();
         i++;
@@ -686,10 +739,13 @@ function parseFigurePlate(raw) {
 
   return {
     id: headerAttrs.id || 'figure',
-    kind: headerAttrs.kind || 'table',
+    kind: (headerAttrs.kind || 'line_bar').toLowerCase(),
     title: meta.title || headerAttrs.title || '',
+    unit: meta.unit || headerAttrs.unit || '',
     caption: meta.caption || '',
     source: meta.source || '',
+    stackMode: meta.stack_mode || meta.stack || chartOpts.stack || 'absolute',
+    seriesColLabel: seriesColLabel || meta.series_column_display_label || '',
     chartOpts,
     table,
     notes,
@@ -721,6 +777,271 @@ function notePlainText(text) {
     .trim();
 }
 
+const FIG_PALETTE = ['#4a6cf7', '#10b981', '#f59e0b', '#7c3aed', '#0284c7', '#ef4444', '#64748b'];
+const FIG_HIDDEN_COLS = new Set(['id', 'series_type', 'color', 'width', 'stroke_width', 'stroke_dash', 'opacity', 'point_size', 'bar_width', 'stack_order', 'hidden', 'fill', 'stroke', 'dash']);
+const FIG_STRUCTURAL_COLS = new Set(['id', 'series_label', 'step', 'label', 'type', 'value', 'date', 'title', 'content', 'body', 'text', 'side', 'market', 'change']);
+const FIG_LEVEL_IDS = new Set(['open', 'close', 'start', 'end', 'total', 'opening', 'closing']);
+
+function figParseNum(raw) {
+  if (raw == null) return null;
+  const cleaned = String(raw).replace(/[$,%\s,]/g, '').replace(/\u2212/g, '-');
+  if (!cleaned || cleaned === '-') return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+function figFmtNum(n, unit) {
+  if (n == null || !Number.isFinite(n)) return '';
+  const abs = Math.abs(n);
+  const str = abs >= 1000 ? n.toLocaleString('en-US', { maximumFractionDigits: 1 })
+            : abs >= 100 ? n.toFixed(0)
+            : Number.isInteger(n) ? String(n) : n.toFixed(1);
+  return unit === '$M' ? `$${str}M` : unit === '$B' ? `$${str}B` : unit === '%' ? `${str}%` : str;
+}
+
+function figTableObjects(table) {
+  if (!table) return { headersLow: [], rows: [], periodCols: [] };
+  const headersLow = table.headers.map(h => h.toLowerCase());
+  const rows = table.rows.map(cells => {
+    const obj = {};
+    headersLow.forEach((h, i) => { obj[h] = cells[i] || ''; });
+    return obj;
+  });
+  const periodCols = table.headers.filter((h, i) => !FIG_HIDDEN_COLS.has(headersLow[i]) && !FIG_STRUCTURAL_COLS.has(headersLow[i]));
+  return { headersLow, rows, periodCols };
+}
+
+function renderFigureVisual(fig) {
+  if (!fig.table || fig.kind === 'table') return '';
+  const { rows, periodCols } = figTableObjects(fig.table);
+  if (!rows.length) return '';
+
+  const configuredPeriods = Array.isArray(fig.chartOpts.periods) && fig.chartOpts.periods.length
+    ? fig.chartOpts.periods
+    : periodCols;
+  const periods = configuredPeriods.filter(p => periodCols.some(pc => pc.toLowerCase() === String(p).toLowerCase()));
+  const getVal = (row, p) => figParseNum(row[String(p).toLowerCase()]);
+
+  // ---- TIMELINE ----
+  if (fig.kind === 'timeline') {
+    return `<div class="fig-visual"><div class="fig-timeline">` +
+      rows.map((r, i) => {
+        const col = r.color || FIG_PALETTE[i % FIG_PALETTE.length];
+        return `<div class="fig-timeline-item">
+          <div class="fig-timeline-date">${esc(r.date || '')}</div>
+          <div class="fig-timeline-rail-wrap"><span class="fig-timeline-dot" style="background:${escAttr(col)};"></span></div>
+          <div class="fig-timeline-card" style="border-top-color:${escAttr(col)};">
+            <strong>${esc(r.title || r.label || r.id || '')}</strong>
+            <span>${simpleMDInline(r.content || r.body || r.text || '')}</span>
+          </div>
+        </div>`;
+      }).join('') + `</div></div>`;
+  }
+
+  // ---- HEATMAP ----
+  if (fig.kind === 'heatmap' && periods.length) {
+    const vals = [];
+    rows.forEach(r => periods.forEach(p => { const v = getVal(r, p); if (v != null) vals.push(v); }));
+    const min = vals.length ? Math.min(...vals) : 0;
+    const max = vals.length ? Math.max(...vals) : 1;
+    const span = max - min || 1;
+    const lblHead = fig.seriesColLabel || 'Series';
+    return `<div class="fig-visual"><table class="fig-heatmap-table"><thead><tr><th class="lbl">${esc(lblHead)}</th>` +
+      periods.map(p => `<th>${esc(p)}</th>`).join('') + `</tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="lbl">${esc(r.series_label || r.label || r.id)}</td>` +
+        periods.map(p => {
+          const v = getVal(r, p);
+          if (v == null) return `<td class="fig-heatmap-cell" style="background:#f1f5f9;color:#94a3b8;">—</td>`;
+          const t = (v - min) / span;
+          const alpha = (0.12 + t * 0.72).toFixed(2);
+          const fg = t > 0.55 ? '#fff' : '#1e293b';
+          return `<td class="fig-heatmap-cell" style="background:rgba(74,108,247,${alpha});color:${fg};" title="${escAttr((r.series_label || r.id) + ' · ' + p + ': ' + figFmtNum(v, fig.unit))}">${esc(figFmtNum(v, fig.unit))}</td>`;
+        }).join('') + `</tr>`).join('') + `</tbody></table></div>`;
+  }
+
+  // ---- PIE ----
+  if (fig.kind === 'pie') {
+    const period = fig.chartOpts.period || periods[periods.length - 1] || periodCols[0];
+    if (!period) return '';
+    const slices = rows.map((r, i) => ({
+      label: r.series_label || r.label || r.id,
+      value: Math.max(0, getVal(r, period) || 0),
+      color: r.color || FIG_PALETTE[i % FIG_PALETTE.length],
+    })).filter(s => s.value > 0);
+    const total = slices.reduce((a, b) => a + b.value, 0) || 1;
+    let angle = -Math.PI / 2;
+    const cx = 100, cy = 100, rad = 82, inner = 42;
+    const paths = slices.map(s => {
+      const frac = s.value / total;
+      const a2 = angle + frac * Math.PI * 2;
+      const large = frac > 0.5 ? 1 : 0;
+      const x1 = cx + rad * Math.cos(angle), y1 = cy + rad * Math.sin(angle);
+      const x2 = cx + rad * Math.cos(a2), y2 = cy + rad * Math.sin(a2);
+      const xi1 = cx + inner * Math.cos(a2), yi1 = cy + inner * Math.sin(a2);
+      const xi2 = cx + inner * Math.cos(angle), yi2 = cy + inner * Math.sin(angle);
+      angle = a2;
+      const d = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rad} ${rad} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${xi1.toFixed(2)} ${yi1.toFixed(2)} A ${inner} ${inner} 0 ${large} 0 ${xi2.toFixed(2)} ${yi2.toFixed(2)} Z`;
+      return `<path d="${d}" fill="${escAttr(s.color)}" stroke="#fff" stroke-width="2"><title>${esc(s.label)}: ${esc(figFmtNum(s.value, fig.unit))} (${(frac*100).toFixed(1)}%)</title></path>`;
+    }).join('');
+    return `<div class="fig-visual"><div class="fig-pie-layout">
+      <svg viewBox="0 0 200 200" style="width:190px;height:190px;flex-shrink:0;">${paths}<text x="100" y="96" text-anchor="middle" font-size="11" fill="#64748b">${esc(period)}</text><text x="100" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${esc(figFmtNum(total, fig.unit))}</text></svg>
+      <div class="fig-pie-legend">${slices.map(s => `<div class="fig-pie-row"><span class="fig-legend-swatch" style="background:${escAttr(s.color)};"></span><span>${esc(s.label)}</span><span class="fig-pie-val">${esc(figFmtNum(s.value, fig.unit))} (${((s.value/total)*100).toFixed(1)}%)</span></div>`).join('')}</div>
+    </div></div>`;
+  }
+
+  // ---- TREEMAP ----
+  if (fig.kind === 'treemap') {
+    const period = fig.chartOpts.period || periods[periods.length - 1] || periodCols[0];
+    if (!period) return '';
+    const items = rows.map((r, i) => ({
+      label: r.series_label || r.label || r.id,
+      value: Math.max(0, getVal(r, period) || 0),
+      color: r.color || FIG_PALETTE[i % FIG_PALETTE.length],
+    })).filter(s => s.value > 0).sort((a, b) => b.value - a.value);
+    const total = items.reduce((a, b) => a + b.value, 0) || 1;
+    // Simple slice-and-dice treemap layout
+    const rects = [];
+    let x = 0, y = 0, w = 640, h = 210, rem = total, horiz = true;
+    items.forEach((it, idx) => {
+      const frac = idx === items.length - 1 ? 1 : it.value / rem;
+      let rx = x, ry = y, rw = w, rh = h;
+      if (horiz) { rw = w * frac; x += rw; w -= rw; }
+      else { rh = h * frac; y += rh; h -= rh; }
+      rem -= it.value;
+      horiz = w >= h;
+      rects.push({ ...it, x: rx, y: ry, w: rw, h: rh, pct: (it.value / total) * 100 });
+    });
+    const tiles = rects.map(r => `<g><rect x="${(r.x+1.5).toFixed(1)}" y="${(r.y+1.5).toFixed(1)}" width="${Math.max(0, r.w-3).toFixed(1)}" height="${Math.max(0, r.h-3).toFixed(1)}" rx="6" fill="${escAttr(r.color)}"><title>${esc(r.label)}: ${esc(figFmtNum(r.value, fig.unit))} (${r.pct.toFixed(1)}%)</title></rect>${r.w > 64 && r.h > 40 ? `<text x="${(r.x+10).toFixed(1)}" y="${(r.y+22).toFixed(1)}" fill="#fff" font-size="12" font-weight="700">${esc(r.label)}</text><text x="${(r.x+10).toFixed(1)}" y="${(r.y+38).toFixed(1)}" fill="#f8fafc" fill-opacity="0.92" font-size="11">${esc(figFmtNum(r.value, fig.unit))} · ${r.pct.toFixed(1)}%</text>` : ''}</g>`).join('');
+    return `<div class="fig-visual"><svg viewBox="0 0 640 210">${tiles}</svg></div>`;
+  }
+
+  // ---- BRIDGE (Waterfall) ----
+  if (fig.kind === 'bridge') {
+    const steps = rows.map((r, i) => ({
+      id: (r.id || '').toLowerCase(),
+      label: r.step || r.label || r.series_label || r.id,
+      val: figParseNum(r.value) ?? 0,
+      color: r.color || '',
+      isLevel: FIG_LEVEL_IDS.has((r.id || '').toLowerCase()),
+    }));
+    let run = 0;
+    const bars = steps.map(s => {
+      let y0, y1, color;
+      if (s.isLevel) { y0 = 0; y1 = s.val; run = s.val; color = s.color || '#4a6cf7'; }
+      else { y0 = run; y1 = run + s.val; run = y1; color = s.color || (s.val >= 0 ? '#10b981' : '#ef4444'); }
+      return { ...s, y0, y1, color };
+    });
+    const allY = [0];
+    bars.forEach(b => { allY.push(b.y0, b.y1); });
+    const minY = Math.min(...allY), maxY = Math.max(...allY);
+    const padL = 52, padR = 20, padT = 24, padB = 38, W = 680, H = 250;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const rangeY = (maxY - minY) || 1;
+    const sy = v => padT + plotH - ((v - minY) / rangeY) * plotH;
+    const slotW = plotW / bars.length;
+    const bw = Math.min(64, slotW * 0.62);
+    let svg = '';
+    for (let g = 0; g <= 4; g++) {
+      const gv = minY + (rangeY * g) / 4;
+      const gy = sy(gv);
+      svg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+      svg += `<text x="${padL-8}" y="${(gy+4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${esc(figFmtNum(gv, fig.unit))}</text>`;
+    }
+    bars.forEach((b, i) => {
+      const cx = padL + i * slotW + slotW / 2;
+      const bx = cx - bw / 2;
+      const top = Math.min(sy(b.y0), sy(b.y1));
+      const bh = Math.max(2, Math.abs(sy(b.y0) - sy(b.y1)));
+      if (i > 0) {
+        const prev = bars[i - 1];
+        const px = padL + (i - 1) * slotW + slotW / 2 + bw / 2;
+        const py = sy(prev.y1);
+        svg += `<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="3,2" stroke-width="1"/>`;
+      }
+      const lblVal = b.isLevel ? figFmtNum(b.val, fig.unit) : `${b.val >= 0 ? '+' : ''}${figFmtNum(b.val, fig.unit)}`;
+      svg += `<rect x="${bx.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${escAttr(b.color)}"><title>${esc(b.label)}: ${esc(lblVal)}</title></rect>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${(top - 6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${esc(lblVal)}</text>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="10.5" fill="#334155">${esc(b.label)}</text>`;
+    });
+    return `<div class="fig-visual"><svg viewBox="0 0 ${W} ${H}">${svg}</svg></div>`;
+  }
+
+  // ---- LINE_BAR & STACKED ----
+  if ((fig.kind === 'line_bar' || fig.kind === 'stacked') && periods.length) {
+    const series = rows.map((r, i) => ({
+      label: r.series_label || r.label || r.id,
+      type: fig.kind === 'stacked' ? 'bar' : ((r.series_type || 'bar').toLowerCase() === 'line' ? 'line' : 'bar'),
+      color: r.color || FIG_PALETTE[i % FIG_PALETTE.length],
+      values: periods.map(p => getVal(r, p) ?? 0),
+    }));
+    const barSeries = series.filter(s => s.type === 'bar');
+    const lineSeries = series.filter(s => s.type === 'line');
+    let maxY = 0, minY = 0;
+    if (fig.kind === 'stacked') {
+      periods.forEach((_, pi) => {
+        const sum = barSeries.reduce((a, s) => a + Math.max(0, s.values[pi]), 0);
+        if (sum > maxY) maxY = sum;
+      });
+    } else {
+      series.forEach(s => s.values.forEach(v => { if (v > maxY) maxY = v; if (v < minY) minY = v; }));
+    }
+    maxY = maxY > 0 ? maxY * 1.12 : 10;
+    const padL = 56, padR = 20, padT = 18, padB = 34, W = 680, H = 250;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const rangeY = (maxY - minY) || 1;
+    const sy = v => padT + plotH - ((v - minY) / rangeY) * plotH;
+    const slotW = plotW / periods.length;
+    let svg = '';
+    for (let g = 0; g <= 4; g++) {
+      const gv = minY + (rangeY * g) / 4;
+      const gy = sy(gv);
+      svg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+      svg += `<text x="${padL-8}" y="${(gy+4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${esc(figFmtNum(gv, fig.unit))}</text>`;
+    }
+    if (fig.kind === 'stacked') {
+      const bw = Math.min(58, slotW * 0.56);
+      periods.forEach((p, pi) => {
+        const cx = padL + pi * slotW + slotW / 2;
+        let acc = 0;
+        barSeries.forEach(s => {
+          const v = Math.max(0, s.values[pi]);
+          const top = sy(acc + v), bot = sy(acc);
+          acc += v;
+          svg += `<rect x="${(cx-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, bot-top).toFixed(1)}" fill="${escAttr(s.color)}" stroke="#fff" stroke-width="1"><title>${esc(s.label)} · ${esc(p)}: ${esc(figFmtNum(v, fig.unit))}</title></rect>`;
+        });
+        svg += `<text x="${cx.toFixed(1)}" y="${(sy(acc)-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${esc(figFmtNum(acc, fig.unit))}</text>`;
+        svg += `<text x="${cx.toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#334155">${esc(p)}</text>`;
+      });
+    } else {
+      const groupW = Math.min(slotW * 0.72, barSeries.length * 36);
+      const bw = barSeries.length ? groupW / barSeries.length : 28;
+      periods.forEach((p, pi) => {
+        const cx = padL + pi * slotW + slotW / 2;
+        barSeries.forEach((s, bi) => {
+          const v = s.values[pi];
+          const x = cx - groupW / 2 + bi * bw + 1.5;
+          const top = Math.min(sy(v), sy(0));
+          const bh = Math.max(1, Math.abs(sy(v) - sy(0)));
+          svg += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(2, bw-3).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${escAttr(s.color)}"><title>${esc(s.label)} · ${esc(p)}: ${esc(figFmtNum(v, fig.unit))}</title></rect>`;
+        });
+        svg += `<text x="${cx.toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#334155">${esc(p)}</text>`;
+      });
+      lineSeries.forEach(s => {
+        const pts = s.values.map((v, pi) => `${(padL + pi * slotW + slotW / 2).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+        svg += `<polyline fill="none" stroke="${escAttr(s.color)}" stroke-width="2.5" points="${pts}"/>`;
+        s.values.forEach((v, pi) => {
+          const cx = padL + pi * slotW + slotW / 2;
+          svg += `<circle cx="${cx.toFixed(1)}" cy="${sy(v).toFixed(1)}" r="4.2" fill="#fff" stroke="${escAttr(s.color)}" stroke-width="2.5"><title>${esc(s.label)} · ${esc(periods[pi])}: ${esc(figFmtNum(v, fig.unit))}</title></circle>`;
+        });
+      });
+    }
+    const legend = `<div class="fig-legend">${series.map(s => `<span class="fig-legend-item"><span class="fig-legend-swatch ${s.type === 'line' ? 'line' : ''}" style="background:${escAttr(s.color)};"></span>${esc(s.label)}${s.type === 'line' ? ' (line)' : ''}</span>`).join('')}</div>`;
+    return `<div class="fig-visual"><svg viewBox="0 0 ${W} ${H}">${svg}</svg>${legend}</div>`;
+  }
+
+  return '';
+}
+
 function renderFigurePlate(fig) {
   const noteIndex = new Map();
   const noteMap = new Map();
@@ -731,12 +1052,19 @@ function renderFigurePlate(fig) {
     }
   });
 
+  const visualHtml = renderFigureVisual(fig);
+
   let tableHtml = '';
   if (fig.chartOpts.show_table !== false && fig.table) {
     const idCol = fig.table.headers.findIndex(h => h.toLowerCase() === 'id');
     const visibleCols = fig.table.headers
-      .map((h, idx) => ({ h, idx, align: fig.table.aligns[idx] || '' }))
-      .filter(c => c.idx !== idCol);
+      .map((h, idx) => ({
+        h: (h.toLowerCase() === 'series_label' && fig.seriesColLabel) ? fig.seriesColLabel : (h.toLowerCase() === 'series_label' ? 'Series' : h),
+        low: h.toLowerCase(),
+        idx,
+        align: fig.table.aligns[idx] || '',
+      }))
+      .filter(c => fig.kind === 'table' ? c.idx !== idCol : !FIG_HIDDEN_COLS.has(c.low));
     const sigCol = fig.table.headers.findIndex(h => h.toLowerCase() === 'signal');
 
     tableHtml = `<div class="fig-table-wrap"><table class="fig-table"><thead><tr>` +
@@ -770,11 +1098,11 @@ function renderFigurePlate(fig) {
   if (fig.chartOpts.show_notes !== false && fig.notes.length) {
     notesHtml = `<div class="fig-notes"><div class="fig-notes-heading">Commentary Notes (${fig.notes.length})</div>` +
       fig.notes.map((n, idx) => {
-        const roleCls = n.role === 'watch' ? 'role-watch' : (n.role === 'risk' ? 'role-risk' : '');
+        const roleCls = n.role === 'watch' ? 'role-watch' : (n.role === 'risk' ? 'role-risk' : (n.role === 'context' ? 'role-context' : ''));
         return `<div class="fig-note ${roleCls}" data-note-id="${escAttr(n.id)}">
           <div class="fig-note-head">
             <span class="fig-note-num">${idx + 1}</span>
-            <span class="fig-note-label">${esc(n.label)}</span>
+            <span class="fig-note-label">${esc(n.label)}${n.period ? ` · ${esc(n.period)}` : ''}</span>
             <span class="fig-note-role">${esc(n.role)}</span>
           </div>
           <div>${simpleMDInline(n.body)}</div>
@@ -788,10 +1116,12 @@ function renderFigurePlate(fig) {
       <div class="fig-header-top">
         <span class="fig-badge">FIGURE · ${esc(fig.kind)}</span>
         <span class="fig-id">${esc(fig.id)}</span>
+        ${fig.unit ? `<span class="fig-id" style="color:#64748b;">(${esc(fig.unit)})</span>` : ''}
       </div>
       ${fig.title ? `<div class="fig-title">${esc(fig.title)}</div>` : ''}
       ${fig.caption ? `<div class="fig-caption">${esc(fig.caption)}</div>` : ''}
     </div>
+    ${visualHtml}
     ${tableHtml}
     ${fig.extra ? `<div class="body-text">${simpleMD(fig.extra)}</div>` : ''}
     ${notesHtml}

@@ -1,0 +1,222 @@
+@document
+{
+    "document_type": "financial_report",
+    "title": "SMD Plate Gallery — All 8 FIRE :::figure Kinds",
+    "date": "2026-12-28",
+    "calendar_period": "FY2026",
+    "filters": [
+        { "key": "section_type", "label": "Plate Kind" },
+        { "key": "tags", "label": "Topic" }
+    ],
+    "styles": [
+        { "match": { "key": "section_type", "value": "line_bar" }, "text": "Line & Bar", "background_color": "#eef2ff", "border_color": "#4a6cf7" },
+        { "match": { "key": "section_type", "value": "stacked" }, "text": "Stacked Bar", "background_color": "#eef7f1", "border_color": "#2e7d32" },
+        { "match": { "key": "section_type", "value": "pie" }, "text": "Pie", "background_color": "#f6f2ff", "border_color": "#7c3aed" },
+        { "match": { "key": "section_type", "value": "treemap" }, "text": "Treemap", "background_color": "#fff8ee", "border_color": "#d97706" },
+        { "match": { "key": "section_type", "value": "bridge" }, "text": "Bridge", "background_color": "#f0f9ff", "border_color": "#0284c7" },
+        { "match": { "key": "section_type", "value": "timeline" }, "text": "Timeline", "background_color": "#fdf2f8", "border_color": "#db2777" },
+        { "match": { "key": "section_type", "value": "heatmap" }, "text": "Heatmap", "background_color": "#f8fafc", "border_color": "#475569" }
+    ]
+}
+---
+Canonical FIRE :::figure plates — line_bar, stacked, pie, treemap, bridge, timeline, heatmap (see GS.US Snapshot for kind=table)
+
+@block
+{
+    "_id": "fig-01-line-bar",
+    "section_type": "line_bar",
+    "tags": ["revenue", "ebit", "line_bar"]
+}
+---
+:::figure id=rev-ebit-trend kind=line_bar
+title: Revenue & EBIT Trend
+unit: $M
+caption: Bars show segment revenue; line overlays consolidated EBIT.
+source: Illustrative FIRE plate example
+
+:::chart
+show_table: true
+show_notes: true
+periods: [FY2023, FY2024, FY2025, FY2026]
+:::
+
+| id | series_label | series_type | color | FY2023 | FY2024 | FY2025 | FY2026 |
+|----|--------------|-------------|-------|-------:|-------:|-------:|-------:|
+| hum | Humanoids Revenue | bar | #4a6cf7 | 180 | 320 | 490 | 685 |
+| svc | Recurring Services | bar | #34d399 | 95 | 160 | 265 | 410 |
+| ebit | Operating Income (EBIT) | line | #f59e0b | 42 | 96 | 178 | 295 |
+
+:::note id=hum role=driver label="Humanoids Revenue"
+Scaled 3.8x over three years on enterprise pilot-to-fleet conversions.
+:::
+
+:::note id=ebit@FY2026 role=context label="FY2026 EBIT"
+Operating leverage pushed consolidated EBIT margin above 26% in FY2026.
+:::
+:::
+
+@block
+{
+    "_id": "fig-02-stacked",
+    "section_type": "stacked",
+    "tags": ["mix", "stacked"]
+}
+---
+:::figure id=rev-stacked-mix kind=stacked
+title: Revenue Mix by Product Line
+unit: $M
+stack_mode: absolute
+caption: Stacked annual totals showing growing software & services share.
+source: Illustrative FIRE plate example
+
+:::chart
+show_table: true
+periods: [FY2023, FY2024, FY2025, FY2026]
+:::
+
+| id | series_label | color | FY2023 | FY2024 | FY2025 | FY2026 |
+|----|--------------|-------|-------:|-------:|-------:|-------:|
+| hw | Hardware | #4a6cf7 | 180 | 240 | 290 | 340 |
+| sw | Software | #7c3aed | 60 | 110 | 190 | 295 |
+| svc | Services | #10b981 | 45 | 80 | 135 | 210 |
+
+:::note id=sw role=driver label="Software"
+Fastest-growing layer at 70% 3-year CAGR, lifting blended gross margin.
+:::
+:::
+
+@block
+{
+    "_id": "fig-03-pie",
+    "section_type": "pie",
+    "tags": ["mix", "pie"]
+}
+---
+:::figure id=fy26-pie-mix kind=pie
+title: FY2026 Revenue Share
+unit: $M
+caption: Single-period breakdown using `period: FY2026`.
+source: Illustrative FIRE plate example
+
+:::chart
+show_table: true
+period: FY2026
+:::
+
+| id | series_label | color | FY2026 |
+|----|--------------|-------|-------:|
+| s1 | Humanoids | #3d8bfd | 595 |
+| s2 | Quadrupeds | #10b981 | 320 |
+| s3 | Components | #f59e0b | 180 |
+:::
+
+@block
+{
+    "_id": "fig-04-treemap",
+    "section_type": "treemap",
+    "tags": ["mix", "treemap"]
+}
+---
+:::figure id=fy26-treemap kind=treemap
+title: FY2026 Revenue Treemap
+unit: $M
+stack: percent
+caption: Area-proportional breakdown for rapid mix inspection.
+source: Illustrative FIRE plate example
+
+:::chart
+show_table: true
+period: FY2026
+stack: percent
+:::
+
+| id | series_label | color | FY2026 |
+|----|--------------|-------|-------:|
+| s1 | Humanoids | #4a6cf7 | 595 |
+| s2 | Quadrupeds | #10b981 | 320 |
+| s3 | Components | #f59e0b | 180 |
+| s4 | Cloud Fleet OS | #7c3aed | 145 |
+:::
+
+@block
+{
+    "_id": "fig-05-bridge",
+    "section_type": "bridge",
+    "tags": ["margins", "bridge"]
+}
+---
+:::figure id=ebit-bridge kind=bridge
+title: FY2025 → FY2026 Operating Income Bridge
+unit: $M
+caption: Opening/closing level rows plus positive and negative variance drivers.
+source: Illustrative FIRE plate example
+
+:::chart
+show_table: true
+show_notes: true
+:::
+
+| id | step | value | color |
+|----|------|------:|-------|
+| open | FY2025 EBIT | 178 | #64748b |
+| pricing | Pricing & Mix | +92 | #10b981 |
+| volume | Volume Leverage | +64 | #10b981 |
+| fx | FX & Tariffs | -39 | #ef4444 |
+| close | FY2026 EBIT | 295 | #4a6cf7 |
+
+:::note id=fx role=watch label="FX & Tariffs"
+Two-quarter contract renewal lag delayed partial tariff surcharge pass-through.
+:::
+:::
+
+@block
+{
+    "_id": "fig-06-timeline",
+    "section_type": "timeline",
+    "tags": ["milestones", "timeline"]
+}
+---
+:::figure id=product-timeline kind=timeline
+title: Commercialization Milestones
+caption: Horizontal rail with colored milestone cards (requires `date` column).
+source: Illustrative FIRE plate example
+
+:::chart
+show_table: true
+:::
+
+| id | date | color | title | content |
+|----|------|-------|-------|---------|
+| m1 | FY2024 Q2 | #4a6cf7 | Gen-2 Pilot Launch | 120 units deployed across 4 logistics sites |
+| m2 | FY2025 Q1 | #10b981 | Fleet OS v3 GA | Subscription attach rate crossed 72% |
+| m3 | FY2025 Q4 | #f59e0b | EU Assembly Hub | Cut component lead times by 18 days |
+| m4 | FY2026 Q3 | #7c3aed | Break-Even FCF | Quarterly free cash flow turned sustainably positive |
+:::
+
+@block
+{
+    "_id": "fig-07-heatmap",
+    "section_type": "heatmap",
+    "tags": ["regions", "heatmap"]
+}
+---
+:::figure id=geo-mix-heatmap kind=heatmap
+title: Revenue Index by Region
+caption: Sequential heatmap scale with custom `:::series_column_display_label`.
+source: Illustrative FIRE plate example
+
+:::chart
+show_table: true
+periods: [FY2023, FY2024, FY2025, FY2026]
+heatmap_scale: sequential
+:::
+
+:::series_column_display_label Period / Region
+:::
+
+| id | series_label | FY2023 | FY2024 | FY2025 | FY2026 |
+|----|--------------|-------:|-------:|-------:|-------:|
+| na | North America | 42 | 55 | 68 | 84 |
+| eu | Europe | 38 | 44 | 51 | 62 |
+| apac | Asia Pacific | 28 | 36 | 49 | 67 |
+:::

@@ -144,14 +144,30 @@ Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessi
 :::
 ```
 
-### 3.2 Plate structure
+### 3.2 Canonical plate kinds (aligned with FIRE `shell/lib/smd_figure.py`)
 
-- **Opening line:** `:::figure id=<unique-id> kind=<table|chart|...>` with optional `key=value` / `key="value"` attributes.
-- **Metadata lines:** `title:`, `caption:`, `source:` before the table or nested blocks.
-- **Nested `:::chart` block (optional):** `key: value` display options (`show_table`, `show_notes`, `show_notes_table`).
-- **Data table:** Markdown table whose `id` column matches row-level notes.
-- **Nested `:::note` blocks (optional):** `:::note id=<row-id> role=<driver|watch|risk> label="Display Label"` … `:::`.
-- **Closing line:** matching `:::` at nesting depth 0. Parsers MUST track nested `:::` depth so inner `:::chart` and `:::note` blocks do not close the outer `:::figure`.
+| `kind` | Purpose | Key columns / options |
+|--------|---------|-----------------------|
+| `line_bar` *(default)* | Bar & line combo charts | `id`, `series_label`, `series_type` (`bar` or `line`), `color`, period columns (`periods: [...]`) |
+| `stacked` | Stacked vertical bar chart | `id`, `series_label`, `color`, period columns, optional `stack` / `stack_mode` |
+| `pie` | Single-period pie / donut chart | `id`, `series_label`, `color`, `period: <col>` in `:::chart` |
+| `treemap` | Area-proportional treemap | `id`, `series_label`, `color`, `period: <col>`, optional `stack: percent` |
+| `bridge` | Waterfall / variance bridge | `id`, `step`/`label`, `value`, `color`; level ids: `open`, `close`, `start`, `end`, `total`, `opening`, `closing` |
+| `timeline` | Horizontal milestone rail | `id`, `date` *(required)*, `color`, `title`, `content` |
+| `table` | Structured table with row notes | Optional `id` column (hidden in preview, linked to `:::note`) |
+| `heatmap` | Color-scaled matrix heatmap | `id`, `series_label`, period columns, `heatmap_scale: sequential` |
+
+> **Important:** Do **not** use `kind=bar`, `kind=line`, `kind=column`, or `kind=chart` — bar and line charts both use `kind=line_bar` with per-row `series_type: bar` or `series_type: line`.
+
+### 3.3 Plate structure
+
+- **Opening line:** `:::figure id=<unique-id> kind=<kind>` with optional `key=value` / `key="value"` attributes (`id` required; `kind` defaults to `line_bar`).
+- **Metadata lines:** `title:`, `unit:`, `caption:`, `source:`, `href:`, `source_url:`, `stack:`, `stack_mode:`, `series_column_display_label:`.
+- **Nested `:::chart` block (optional):** `key: value` display options (`show_table`, `show_notes`, `show_notes_table`, `period`, `periods`, `stack`, `heatmap_scale`).
+- **Nested `:::series_column_display_label` block (optional):** overrides the linked table heading for `series_label`.
+- **Data table:** Markdown table; `id` column is required for all kinds except `table`, and reserved styling columns (`series_type`, `color`, `width`, `stroke_width`, `stroke_dash`, `opacity`, `point_size`, `bar_width`, `stack_order`, `hidden`, `fill`, `stroke`, `dash`) are hidden from rendered tables.
+- **Nested `:::note` blocks (optional):** `:::note id=<row-id>[@period] role=<driver|watch|context> label="Display Label"` … `:::` (`target=` also accepted as alias for `id=`).
+- **Closing line:** matching `:::` at nesting depth 0. Parsers MUST track nested `:::` depth so inner `:::chart`, `:::note`, and `:::series_column_display_label` blocks do not close the outer `:::figure`.
 - **Citations:** Inside prose and `:::note` bodies, use standard Markdown links with optional tooltip titles — e.g. `[S1](lance://financial_facts/GS.US/2026-09-30 "Financial Facts Ledger · 2026-09-30")` or `[S3](fire-cloud://... "Company Document ...")` — supporting `https://`, `#block-<id>`, and custom app URI schemes. Viewers SHOULD render `[S#]` links as clickable citation pills with hover tooltips while rejecting unsafe schemes (`javascript:`, `vbscript:`, `data:`).
 
 ---

@@ -85,12 +85,22 @@ Parsers MUST accept canonical v0.2 keys and SHOULD accept legacy aliases for com
   - Identity (required, unique per file): `_id` (preferred; UUID or numeric/slug string), aliases: `block_id`, `id`.
   - Kind: `section_type` (preferred; `lowercase_with_underscores`), aliases: `type`, `block_type`.
   - Optional: `datetime`, `sources` (list of paths/URIs), `tags` (list of strings), `speaker`, `sentiment`, `indexing`, `title`, `page`, `position`.
-- Inline plates (inside `@block` body — **not** a top-level directive):
-  - Outer container: `:::figure id=<fig-id> kind=table` … closing `:::`.
-  - Metadata lines right after opening line: `title: ...`, `caption: ...`, `source: ...`.
-  - Optional nested `:::chart` … `:::` block with boolean display flags (`show_table: true`, `show_notes: true`, `show_notes_table: true`).
-  - Markdown table whose `id` column links each row to a matching `:::note`.
-  - Nested `:::note id=<row-id> role=<driver|watch|risk> label="Display Label"` … `:::` commentary blocks.
+- Inline plates (inside `@block` body — **not** a top-level directive; synced with FIRE `shell/lib/smd_figure.py`):
+  - Outer container: `:::figure id=<fig-id> kind=<kind>` … closing `:::`.
+  - Canonical `kind` values (ONLY these 8; do NOT use `bar`, `line`, `column`, or `chart`):
+    - `line_bar` *(default)* — bar & line combos via per-row `series_type: bar|line`
+    - `stacked` — stacked vertical bars
+    - `pie` — single-period pie/donut (`period: FY2024`)
+    - `treemap` — area-proportional treemap (`period: FY2024`, `stack: percent`)
+    - `bridge` — waterfall bridge (level ids: `open`, `close`, `start`, `end`, `total`, `opening`, `closing`)
+    - `timeline` — horizontal milestone rail (requires `date` column)
+    - `table` — structured table (`id` column optional unless attaching `:::note`s)
+    - `heatmap` — color-scaled matrix (`heatmap_scale: sequential`)
+  - Metadata lines right after opening line: `title:`, `unit:`, `caption:`, `source:`, `href:`, `source_url:`, `stack:`, `stack_mode:`, `series_column_display_label:`.
+  - Optional nested `:::chart` … `:::` block (`show_table`, `show_notes`, `show_notes_table`, `period`, `periods`, `stack`, `heatmap_scale`).
+  - Optional nested `:::series_column_display_label <text>` … `:::` block.
+  - Reserved styling table columns (hidden from chart tables): `series_type`, `color`, `width`, `stroke_width`, `stroke_dash`, `opacity`, `point_size`, `bar_width`, `stack_order`, `hidden`, `fill`, `stroke`, `dash`.
+  - Nested `:::note id=<row-id>[@period] role=<driver|watch|context> label="Display Label"` … `:::` commentary blocks (`target=` accepted as alias for `id=`).
 - Inline annotations (inside block body):
   `=== {"comment":"...","sentiment_score":0.6} exact source phrase ===`
   - JSON object between `===` delimiters; `sentiment_score` typically `-1.0` to `1.0`.
