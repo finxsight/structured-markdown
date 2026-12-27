@@ -710,9 +710,26 @@ function focusFigureNote(figId, noteId) {
   }
 }
 
+function notePlainText(text) {
+  return String(text || '')
+    .replace(/\[([^\]]+)\]\(\s*[^\s)"]+(?:\s+"[^"]*")?\s*\)/g, (_, label) =>
+      /^S\d+$/i.test(label.trim()) ? `[${label.trim()}]` : label
+    )
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function renderFigurePlate(fig) {
   const noteIndex = new Map();
-  fig.notes.forEach((n, idx) => { if (n.id) noteIndex.set(n.id, idx + 1); });
+  const noteMap = new Map();
+  fig.notes.forEach((n, idx) => {
+    if (n.id) {
+      noteIndex.set(n.id, idx + 1);
+      noteMap.set(n.id, n);
+    }
+  });
 
   let tableHtml = '';
   if (fig.chartOpts.show_table !== false && fig.table) {
@@ -728,6 +745,10 @@ function renderFigurePlate(fig) {
       fig.table.rows.map(row => {
         const rowId = idCol >= 0 ? (row[idCol] || '').trim() : '';
         const markerNum = rowId && noteIndex.has(rowId) ? noteIndex.get(rowId) : null;
+        const noteObj = rowId && noteMap.has(rowId) ? noteMap.get(rowId) : null;
+        const noteTip = noteObj
+          ? `${noteObj.label}${noteObj.role ? ` (${noteObj.role})` : ''}: ${notePlainText(noteObj.body)}`
+          : '';
         return `<tr>` + visibleCols.map((c, vi) => {
           const val = row[c.idx] || '';
           if (c.idx === sigCol) {
@@ -737,7 +758,7 @@ function renderFigurePlate(fig) {
             }
           }
           const markerHtml = (vi === 0 && markerNum !== null)
-            ? `<button type="button" class="row-marker" data-marker-id="${escAttr(rowId)}" title="Jump to commentary #${markerNum}" onclick="focusFigureNote('${escAttr(fig.id)}','${escAttr(rowId)}')">${markerNum}</button>`
+            ? `<button type="button" class="row-marker" data-marker-id="${escAttr(rowId)}" title="${escAttr(noteTip)}" onclick="focusFigureNote('${escAttr(fig.id)}','${escAttr(rowId)}')">${markerNum}</button>`
             : '';
           return `<td class="${c.align}">${simpleMDInline(val)}${markerHtml}</td>`;
         }).join('') + `</tr>`;
