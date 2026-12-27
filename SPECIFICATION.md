@@ -152,6 +152,7 @@ Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessi
 - **Data table:** Markdown table whose `id` column matches row-level notes.
 - **Nested `:::note` blocks (optional):** `:::note id=<row-id> role=<driver|watch|risk> label="Display Label"` … `:::`.
 - **Closing line:** matching `:::` at nesting depth 0. Parsers MUST track nested `:::` depth so inner `:::chart` and `:::note` blocks do not close the outer `:::figure`.
+- **Citations:** Inside prose and `:::note` bodies, use standard Markdown links with optional tooltip titles — e.g. `[S1](lance://financial_facts/GS.US/2026-09-30 "Financial Facts Ledger · 2026-09-30")` or `[S3](fire-cloud://... "Company Document ...")` — supporting `https://`, `#block-<id>`, and custom app URI schemes. Viewers SHOULD render `[S#]` links as clickable citation pills with hover tooltips while rejecting unsafe schemes (`javascript:`, `vbscript:`, `data:`).
 
 ---
 

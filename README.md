@@ -242,6 +242,7 @@ Building a custom local viewer, TUI, VS Code extension, PDF/transcript converter
 | `@document` | File-level metadata + optional title preamble | — | At most once, at top of file; preamble is plain text before the first `@block` |
 | `@block` | Atomic, addressable content unit | `_id` | Unique per file; `section_type`, `datetime`, `sources`, `tags` recommended (`---` optional) |
 | `:::figure` | Inline plate inside a `@block` body | `id`, `kind` | Contains `title`/`caption`/`source`, optional `:::chart` flags, table, and row-linked `:::note` commentary |
+| `[S1](uri "title")` | Clickable citation link | URI + optional title | Supports `https://` and custom app schemes (`lance://`, `fire-cloud://`, `#block-<id>`) |
 | `=== {json} text ===` | Inline highlight / analyst mark | Valid JSON object | Non-overlapping; `sentiment_score` typically `-1.0` to `1.0` |
 | ```` ```lang ```` | Typed segment inside block body | — | e.g., `thought`, `action_item`, `html`, `svg`, `chart`, `python`, `json` |
 

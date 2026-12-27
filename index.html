@@ -157,6 +157,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .fig-note.role-risk .fig-note-role { background: #fee2e2; color: #991b1b; }
 .fig-source { padding: 7px 16px; background: #f4f6fa; border-top: 1px solid #e2e8f0;
     font-size: 11px; color: #64748b; }
+
+/* ---- CLICKABLE CITATIONS & LINKS ---- */
+a.cite-link { display: inline-block; padding: 0px 6px; margin: 0 1px; border-radius: 5px;
+    background: #eef2ff; border: 1px solid #c7d2fe; color: #3550d4; text-decoration: none;
+    font-family: 'SF Mono', 'Fira Code', monospace; font-size: 10.5px; font-weight: 700;
+    line-height: 1.55; vertical-align: baseline; transition: all 0.15s; cursor: pointer; }
+a.cite-link:hover { background: #4a6cf7; border-color: #4a6cf7; color: #fff; }
+a.md-link { color: #3550d4; text-decoration: underline; text-underline-offset: 2px; }
+a.md-link:hover { color: #1d4ed8; }
 mark.inline-highlight { border-radius: 3px; padding: 1px 3px;
   color: inherit; background-color: transparent; }
 mark.inline-highlight:hover { filter: brightness(0.92); }
@@ -1007,11 +1016,41 @@ function collectBlockFilterTags(leaves, filterDefs) {
   return [...new Set(tags)];
 }
 
+function isSafeLinkHref(rawUrl) {
+  const u = (rawUrl || '').trim();
+  if (!u) return false;
+  if (u.startsWith('#') || u.startsWith('/') || u.startsWith('./') || u.startsWith('../')) return true;
+  if (/^(?:javascript|vbscript|data):/i.test(u)) return false;
+  // Allow http(s) and custom app/knowledge URI schemes (e.g. lance://, fire-cloud://, file://)
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(u) || /^mailto:/i.test(u);
+}
+
 function simpleMDInline(text) {
-  let t = esc(text);
+  const src = String(text == null ? '' : text);
+  const linkPlaceholders = [];
+  // Extract Markdown links [label](url) or [label](url "optional title") before escaping
+  // so query strings, underscores, and quotes inside URLs are preserved verbatim.
+  const withPlaceholders = src.replace(
+    /\[([^\]]+)\]\(\s*([^\s)"]+)(?:\s+"([^"]*)")?\s*\)/g,
+    (match, label, url, title) => {
+      if (!isSafeLinkHref(url)) return match;
+      const isCite = /^S\d+$/i.test(label.trim());
+      const cls = isCite ? 'cite-link' : 'md-link';
+      const titleAttr = title ? ` title="${escAttr(title)}"` : ` title="${escAttr(url)}"`;
+      const isHttp = /^https?:\/\//i.test(url);
+      const targetAttr = isHttp ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const displayLabel = isCite ? `[${esc(label.trim())}]` : esc(label);
+      const html = `<a class="${cls}" href="${escAttr(url)}"${titleAttr}${targetAttr}>${displayLabel}</a>`;
+      const token = `\u0000SMDLINK${linkPlaceholders.length}\u0000`;
+      linkPlaceholders.push(html);
+      return token;
+    }
+  );
+  let t = esc(withPlaceholders);
   t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  return t.replace(/\n/g, '<br>');
+  t = t.replace(/\n/g, '<br>');
+  return t.replace(/\u0000SMDLINK(\d+)\u0000/g, (_, idx) => linkPlaceholders[Number(idx)] || '');
 }
 
 function simpleMD(text) {
@@ -1022,10 +1061,7 @@ function simpleMD(text) {
   let quoteLines = [];
   function flushP() {
     if (paraLines.length === 0) return;
-    let p = paraLines.join('\n');
-    p = p.replace(/`([^`]+)`/g, '<code>$1</code>');
-    p = p.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    out.push(`<p>${p.replace(/\n/g, '<br>')}</p>`);
+    out.push(`<p>${simpleMDInline(paraLines.join('\n'))}</p>`);
     paraLines = [];
   }
   function flushList() {
@@ -1094,7 +1130,7 @@ function simpleMD(text) {
       continue;
     }
     flushList(); flushQuote();
-    paraLines.push(esc(line));
+    paraLines.push(line);
   }
   flushAll();
   return out.join('');

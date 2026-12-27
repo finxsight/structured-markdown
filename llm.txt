@@ -174,6 +174,7 @@ When building your own local viewer (single-file HTML, React/Vite/Next, Electron
    - Hide the table's `id` column and attach clickable numbered row markers (`1`, `2`, ...) matching each row's `id` to its `:::note id=<row-id>` commentary card.
    - Respect `:::chart` display flags (`show_table`, `show_notes`, `show_notes_table`).
    - Style `Signal` pills (`improving`, `deteriorating`, `watch`, `neutral`) and `:::note` role badges (`driver`, `watch`, `risk`).
+   - Render Markdown citation links `[S1](uri "title")` as clickable citation pills with hover tooltips — supporting `https://`, `#block-<id>`, and custom schemes (`lance://`, `fire-cloud://`) while blocking `javascript:`, `vbscript:`, and `data:`.
 5. **Navigation & filtering:**
    - Filter chips by `tags`, `section_type`, and sentiment polarity.
    - Full-text search across block bodies and headers.
