@@ -1,87 +1,278 @@
-# Structured Markdown (SMD)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/smd-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/smd-banner-light.svg">
+    <img alt="Structured Markdown (SMD) — Block-addressable markdown for humans, agents, and apps" src="assets/smd-banner-light.svg" width="100%">
+  </picture>
+</p>
 
-**Block-addressable markdown for humans, agents, and apps.**
+<p align="center">
+  <a href="https://finxsight.github.io/structured-markdown/"><img src="https://img.shields.io/badge/Online_Viewer-Try_Live-4a6cf7?style=for-the-badge" alt="Online Viewer"></a>
+  <a href="SPECIFICATION.md"><img src="https://img.shields.io/badge/Spec-v0.2-1e2444?style=for-the-badge" alt="Specification v0.2"></a>
+  <a href="llm.txt"><img src="https://img.shields.io/badge/llm.txt-Agent_Guide-059669?style=for-the-badge" alt="llm.txt"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-64748b?style=for-the-badge" alt="License Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <strong>Block-addressable markdown for humans, agents, and apps.</strong><br>
+  One plain-text <code>.smd</code> file. Readable prose for humans. Strict JSON headers for machines. Stable block IDs for agents.
+</p>
+
+<p align="center">
+  <a href="https://finxsight.github.io/structured-markdown/"><strong>Live Viewer</strong></a> ·
+  <a href="#how-agents-use-smd-to-take-better-notes">Agent Note-Taking</a> ·
+  <a href="#build-viewers-converters--indexers-llmtxt"><code>llm.txt</code> Guide</a> ·
+  <a href="SPECIFICATION.md">Specification</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="examples/">Examples</a>
+</p>
 
 > *Formerly called Semantic Markdown — the `.smd` extension and `smd` CLI remain unchanged.*
+> Used in production in [FIRE](https://github.com/finxsight/fire-app) (research workspace, publishing, Shared Research).
 
-Extension: `.smd` · Spec: [SPECIFICATION.md](SPECIFICATION.md) · License: Apache-2.0
-
-SMD is plain markdown split into **blocks**. Each block has a small JSON header (`@block`) for identity and indexing; the body stays readable prose, tables, and fenced segments. File-level context lives in `@document`, and optional declarative layout/widget views live in `@plate`. No sidecar metadata file and no post-hoc ETL.
-
-Production use: [FIRE](https://github.com/finxsight/fire-app) (research workspace, publishing, Shared Research).
-
-## Minimal example
-
-```smd
-@document
-{
-  "document_type": "background_research",
-  "date": "2026-07-09"
-}
----
-Margin mix shift — working title
-
-@block
-{
-  "_id": "8b1e2f4a-0c3d-4e5f-9a0b-1c2d3e4f5a6b",
-  "section_type": "summary"
-}
 ---
 
-Revenue growth accelerated on **pricing** and mix. See #margins in the body.
+## Why Structured Markdown?
 
-@block
-{
-  "_id": "2",
-  "section_type": "observation"
-}
+Plain Markdown is great for writing once — then every downstream tool has to guess its structure, re-chunk it, parse fragile regexes, or rewrite the entire file to update one paragraph.
+
+**Structured Markdown (`.smd`)** keeps plain Markdown readable while splitting each document into addressable **`@block`** entities with strict RFC 8259 JSON headers, optional **`@document`** metadata, and optional **`@plate`** declarative views.
+
+| Capability | Plain Markdown (`.md`) | JSON / Database | **Structured Markdown (`.smd`)** |
+|---|:---:|:---:|:---:|
+| Human-readable & git-diffable | Yes | No | **Yes** |
+| Deterministic per-section metadata | No | Yes | **Yes (`@block` JSON)** |
+| Address / patch a single note safely | Fragile | Yes | **Yes (`_id`)** |
+| Zero-ETL SQLite / FTS5 / RAG chunking | Needs heuristics | Yes | **Yes (block = chunk)** |
+| Inline highlights & sentiment marks | No | Separate table | **Yes (`===` marks)** |
+| Portable single file (no sidecar DB) | Yes | No | **Yes** |
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/smd-architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/smd-architecture-light.svg">
+    <img alt="SMD Architecture: Markdown, PDF, and Agent Notes convert into a single .smd artifact consumed by Browser Viewers, SQLite + FTS5 Indexes, and Agent/MCP Harnesses" src="assets/smd-architecture-light.svg" width="100%">
+  </picture>
+</p>
+
 ---
 
-Management guided to steady growth next quarter.
-```
+## Online Viewer
 
-- **Document title** — plain text between `@document` JSON and the first `@block` (not a block).
-- **Block id** — `_id` (UUID or numeric string; `block_id` / `id` also accepted).
-- **Section kind** — `section_type` (lowercase_with_underscores; `type` / `block_type` also accepted).
-- **Topics** — `#hashtags` in markdown; optional `tags` in JSON.
-- **Inline analyst marks** — `=== {"comment":"…","sentiment_score":0.4} highlighted phrase ===`
-- **Plates** — `@plate` entities (or inline `:::figure` / `:::plate` fences) for declarative views and embedded widgets.
+Try Structured Markdown directly in your browser — zero install, client-side parsing:
 
-## Repository layout
+### 👉 [Open the Live SMD Viewer → finxsight.github.io/structured-markdown](https://finxsight.github.io/structured-markdown/)
 
-| Path | Role |
-|------|------|
-| `SPECIFICATION.md` | Format rules (v0.2, aligned with FIRE; includes basics, plates, and indexing) |
-| `src/structured_markdown/parser.py` | Reference parser (`@document`, `@block`, `@plate`) |
-| `src/structured_markdown/converter.py` | Convert PDF (`.pdf`) and plain Markdown (`.md`) to `.smd` |
-| `src/structured_markdown/indexer.py` | SQLite + FTS5 block index with faceted search |
-| `src/structured_markdown/harness.py` | Agent + MCP tools (experimental) |
-| `index.html` | Standalone GitHub Pages viewer (upload `.smd` / `.md`, paste, convert, download) |
-| `examples/` | Sample `.smd` files |
+- **Upload or drag & drop** any `.smd`, `.md`, `.markdown`, or `.txt` file
+- **Paste raw text** — auto-detects `.smd` or converts plain Markdown into `@block` entities
+- **Switch views** between rendered **SMD** cards, **Raw** source, and parsed **JSON**
+- **Inspect rich artifacts** — inline `===` highlights, sentiment indicators, `#hashtags`, fenced typed segments, and `@plate` cards
+- **Compare side-by-side** — explore bundled Q1 vs Q2 earnings transcripts (`Agilent_Transcript_1Q_2026.smd`, `Agilent_Transcript_2Q_2026.smd`) and widget-embedded profiles (`AAPL_profile_with_chart.smd`)
+- **Download `.smd`** directly after converting in the browser
 
-## Quick start
+To run the viewer locally:
 
 ```bash
-python -m pip install -e .
-python -m pytest tests/ -q
 python -m http.server 8080   # open http://localhost:8080
 ```
 
-```bash
-smd examples/AAPL_profile_with_chart.smd
-smd convert report.pdf -o report.smd   # optional: pip install '.[pdf]' or poppler pdftotext
-smd convert notes.md -o notes.smd
-smd-mcp                                # MCP server (requires mcp extra)
+---
+
+## How Agents Use SMD to Take Better Notes
+
+Flat Markdown memory files break down quickly in long-running agent sessions: context balloons because agents read whole files, regex edits corrupt prose, sources get detached from claims, and follow-ups disappear inside long bullet lists.
+
+**SMD turns an agent's notes into a lightweight, git-friendly knowledge base:**
+
+1. **Atomic `@block` entries with stable `_id`s** — Write one finding, decision, observation, or meeting note per block. Retrieve, cite, or patch a single block without rewriting the entire file.
+2. **Typed headers & provenance** — Capture `section_type` (`finding`, `decision`, `hypothesis`, `risk`, `qa`, `log`), ISO `datetime`, `sources` (URLs, file paths, commit SHAs), and `tags` as deterministic JSON.
+3. **Structured thinking inside prose** — Separate reasoning from conclusions using fenced typed segments (```` ```thought ````, ```` ```action_item ````, ```` ```evidence ````) that viewers and tools can style or filter independently.
+4. **Grounded inline annotations** — Attach comments and sentiment directly to verbatim source quotes with non-overlapping `=== {"comment":"…","sentiment_score":0.6} exact phrase ===` marks.
+5. **Declarative `@plate` rollups** — Compose executive summaries, KPI cards, or handoff views referencing `source_blocks` or a `query` without duplicating the underlying facts.
+6. **Zero-ETL searchability** — Every `@block` drops straight into SQLite + FTS5 (`SMDIndexer`) or a vector store keyed by `(doc_id, block_id)`.
+
+### Example: Agent Research Log (`.smd`)
+
+````smd
+@document
+{
+  "document_type": "research_log",
+  "date": "2026-12-28",
+  "sources": ["https://example.com/q4-update"]
+}
+---
+Margin Expansion Investigation — Working Log
+
+@block
+{
+  "_id": "finding-001",
+  "section_type": "finding",
+  "datetime": "2026-12-28T09:15:00Z",
+  "tags": ["margins", "pricing"],
+  "sources": ["examples/Agilent_Transcript_1Q_2026.smd#7"]
+}
+---
+Gross margin improved 140bp YoY driven by mix shift and #pricing discipline.
+
+=== {"comment":"Management confirmed durability into 2H","sentiment_score":0.7} pricing held firm ===
+
+```thought
+Need to verify whether FX tailwinds accounted for more than 30bp of the beat.
 ```
 
-**Online viewer:** [finxsight.github.io/structured-markdown](https://finxsight.github.io/structured-markdown) (GitHub Pages from `master`). Upload or drag-and-drop any `.smd` or `.md` file, paste raw text, switch between **SMD**, **Raw**, and **JSON** views, and download converted `.smd` files directly in the browser.
+```action_item
+Cross-check constant-currency segment tables in the 10-Q filing.
+```
 
-## Design principles
+@block
+{
+  "_id": "decision-002",
+  "section_type": "decision",
+  "datetime": "2026-12-28T09:42:00Z",
+  "tags": ["thesis", "margins"]
+}
+---
+Keep margin thesis **active**; schedule follow-up review after Q2 guidance.
 
-1. **Write-time structure** — meaning is carried in headers, inline marks, and plates, not inferred later.
-2. **Block is the unit** — address, filter, index, and patch one block without rewriting the file.
-3. **Schema-free JSON** — reserved keys are conventions; apps may add fields.
-4. **Human-first body** — agents, indexers, and viewers consume the same file.
+@plate
+{
+  "plate_id": "plate-handoff",
+  "plate_type": "card",
+  "title": "Session Handoff Summary",
+  "source_blocks": ["finding-001", "decision-002"],
+  "layout": "stack"
+}
+---
+Latest synthesis referencing verified findings and active decisions.
+````
+
+### Safe Agent Editing via MCP (`smd-mcp`)
+
+The included [`SMDAgent`](src/structured_markdown/harness.py) harness keeps mutations in memory and exposes discrete MCP tools so an LLM never corrupts raw file bytes:
+
+- **Read & navigate:** `read` (paginated), `search` (`path/*?filters=type:qa,tags:guidance`), `filter_blocks`, `read_document`, `read_next_block`, `read_next_qa`
+- **Enrich & patch:** `add_enrichment`, `edit_enrichment`, `del_enrichment`, `write_sentiment`, `write_tags`
+- **Persist explicitly:** `save` (the only tool that writes to disk)
+
+<details>
+<summary><strong>Copy-paste prompt snippet for note-taking agents</strong></summary>
+
+```text
+Maintain notes in Structured Markdown (.smd) v0.2:
+- Start each file with one @document JSON header (document_type, date, title).
+- Write one atomic @block per finding, decision, log entry, or task with a unique _id,
+  section_type, ISO datetime, tags array, and sources array.
+- Use valid RFC 8259 JSON headers followed by `---` and clean Markdown body.
+- Use ```thought and ```action_item fences for internal reasoning and next steps.
+- Use non-overlapping inline marks: === {"comment":"...","sentiment_score":0.0} phrase ===
+- Update existing blocks by _id rather than rewriting the whole file.
+```
+
+</details>
+
+---
+
+## Build Viewers, Converters & Indexers (`llm.txt`)
+
+Building a custom local viewer, TUI, VS Code extension, PDF/transcript converter, RAG pipeline, or agent skill? Point your coding agent straight at **[`llm.txt`](llm.txt)**.
+
+[`llm.txt`](llm.txt) is a compact, self-contained implementation blueprint covering:
+
+- **Canonical v0.2 format & legacy alias rules** (`_id`/`block_id`/`id`, `section_type`/`type`, `plate_id`)
+- **Language-agnostic parser algorithm** (brace-matched JSON extraction, optional `---`, duplicate ID checks, fence safety)
+- **Local viewer blueprint** (block cards, highlights, `@plate` projection, SMD/Raw/JSON toggle, upload/paste/download, iframe sandboxing)
+- **Converter recipes** (Markdown, PDF fallback chain, transcripts, web/HTML, Slack/issues/CSV, sidecar `.annotations.smd`)
+- **SQLite + FTS5 schema & hybrid RAG pattern** (idempotent `(doc_id, block_id)` keying + triggers)
+- **Agent note-taking conventions & `smd-mcp` tool contract**
+- **Round-trip validation commands & acceptance checklist**
+
+---
+
+## Syntax at a Glance
+
+| Construct | Role | Required Keys | Notes |
+|---|---|---|---|
+| `@document` | File-level metadata + optional title preamble | — | At most once, at top of file; preamble is plain text before the first `@block` or `@plate` |
+| `@block` | Atomic, addressable content unit | `_id` | Unique per file; `section_type`, `datetime`, `sources`, `tags` recommended (`---` optional) |
+| `@plate` | Declarative layout / view / widget container | `plate_id`, `plate_type` | Binds via `source_blocks`, `query`, or inline body; never mutates referenced blocks |
+| `=== {json} text ===` | Inline highlight / analyst mark | Valid JSON object | Non-overlapping; `sentiment_score` typically `-1.0` to `1.0` |
+| ```` ```lang ```` | Typed segment inside block body | — | e.g., `thought`, `action_item`, `html`, `svg`, `chart`, `python`, `json` |
+
+See **[SPECIFICATION.md](SPECIFICATION.md)** for the full normative specification and EBNF grammar.
+
+---
+
+## Quick Start
+
+### Install & test
+
+```bash
+python -m pip install -e .          # add '[pdf]' for pypdf extraction
+python -m pytest tests/ -q
+```
+
+### CLI
+
+```bash
+# Inspect structure, blocks, tags, and co-occurrence
+smd examples/AAPL_profile_with_chart.smd
+smd examples/Agilent_Transcript_1Q_2026.smd --json
+
+# Convert PDF or Markdown -> SMD
+smd convert report.pdf -o report.smd   # uses pymupdf, pdfplumber, pypdf, or pdftotext
+smd convert notes.md -o notes.smd
+
+# Start the experimental MCP server
+smd-mcp
+```
+
+### Python API
+
+```python
+from structured_markdown import parse_file, convert_file, SMDIndexer
+
+# Parse an .smd document
+doc = parse_file("examples/fire_research_note.smd")
+for block in doc.blocks:
+    print(block.block_id, block.type, block.tags, block.body_text)
+
+# Convert Markdown or PDF into .smd
+convert_file("notes.md", "notes.smd", title="Research Notes")
+
+# Index into SQLite + FTS5 with faceted search
+idx = SMDIndexer("chunks.db")
+idx.index_file("examples/Agilent_Transcript_1Q_2026.smd")
+hits = idx.search("guidance margins", tags=["guidance"])
+facets = idx.facets()
+```
+
+---
+
+## Repository Layout
+
+| Path | Role |
+|------|------|
+| [`llm.txt`](llm.txt) | Agent-ready guide for building local viewers, converters, indexers, and notes |
+| [`SPECIFICATION.md`](SPECIFICATION.md) | Normative format specification (v0.2, FIRE-aligned; includes `@plate` and indexing) |
+| [`index.html`](index.html) | Standalone GitHub Pages viewer (upload `.smd`/`.md`, paste, convert, compare, download) |
+| [`src/structured_markdown/parser.py`](src/structured_markdown/parser.py) | Reference parser (`@document`, `@block`, `@plate`) |
+| [`src/structured_markdown/converter.py`](src/structured_markdown/converter.py) | Markdown (`.md`/`.txt`) and PDF (`.pdf`) → `.smd` converter |
+| [`src/structured_markdown/indexer.py`](src/structured_markdown/indexer.py) | SQLite + FTS5 chunk index with faceted search |
+| [`src/structured_markdown/harness.py`](src/structured_markdown/harness.py) | Controlled agent harness + MCP server (`SMDAgent`, `smd-mcp`) |
+| [`examples/`](examples/) | Sample `.smd` documents (earnings transcripts, company profile, research note) |
+| [`tests/`](tests/) | Unit tests for parser, `@plate`, converters, and indexer |
+| [`assets/`](assets/) | Light/dark logo banners and architecture diagrams |
+
+---
+
+## Design Principles
+
+1. **Write-time structure** — meaning lives in headers, inline marks, and plates, not inferred post-hoc.
+2. **Block is the unit** — address, filter, index, cite, and patch one block without rewriting the file.
+3. **Schema-free JSON** — reserved keys are lightweight conventions; apps add whatever fields they need.
+4. **Human-first body** — humans, agents, indexers, and viewers all share the exact same plain-text file.
+
+---
 
 ## Citation
 
@@ -93,3 +284,7 @@ smd-mcp                                # MCP server (requires mcp extra)
   url = {https://github.com/finxsight/structured-markdown}
 }
 ```
+
+## License
+
+[Apache-2.0](LICENSE) · Production use: [FIRE](https://github.com/finxsight/fire-app)

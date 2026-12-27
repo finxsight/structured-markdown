@@ -1,0 +1,332 @@
+# Structured Markdown (SMD) — Guide for LLMs & Coding Agents
+
+> Repo: https://github.com/finxsight/structured-markdown
+> Online Viewer: https://finxsight.github.io/structured-markdown/
+> Spec (v0.2): https://github.com/finxsight/structured-markdown/blob/main/SPECIFICATION.md
+> License: Apache-2.0
+> Extension: `.smd` · MIME (informal): `text/vnd.structured-markdown`
+> Note: Previously called "Semantic Markdown". The `.smd` extension and `smd` CLI are unchanged.
+
+This file is a self-contained guide for AI agents that want to:
+1. Read, write, and maintain better structured notes in `.smd`.
+2. Build a conformant parser in any language.
+3. Build a local browser, desktop, or terminal viewer for `.smd` files.
+4. Build converters from Markdown, PDF, transcripts, HTML, logs, or APIs into `.smd`.
+5. Build search indexes, RAG pipelines, or MCP agent harnesses on top of `.smd`.
+
+---
+
+## 1. Format Summary (SMD v0.2)
+
+An SMD file is UTF-8 plain text containing:
+- Zero or one `@document` header + optional plain-text **title preamble**.
+- Zero or more `@block` entities (atomic, addressable units of content).
+- Zero or more `@plate` entities (declarative layout/view projections over blocks).
+
+````smd
+@document
+{
+  "document_type": "research_log",
+  "date": "2026-12-28",
+  "sources": ["https://example.com/report"]
+}
+---
+Working title (plain text preamble — not a block)
+
+@block
+{
+  "_id": "note-001",
+  "section_type": "finding",
+  "datetime": "2026-12-28T09:15:00Z",
+  "tags": ["pricing", "margins"]
+}
+---
+Gross margin expanded 140bp YoY. See #pricing for follow-ups.
+
+=== {"comment":"Key management claim","sentiment_score":0.7} pricing held firm ===
+
+```action_item
+Verify Q4 regional mix breakdown against 10-Q filing.
+```
+
+@plate
+{
+  "plate_id": "plate-summary",
+  "plate_type": "card",
+  "title": "Executive Summary",
+  "source_blocks": ["note-001"],
+  "layout": "stack"
+}
+---
+Declarative summary view referencing note-001.
+````
+
+### Canonical vs. Legacy Header Keys
+
+Parsers MUST accept canonical v0.2 keys and SHOULD accept legacy aliases for compatibility:
+
+- `@document` optional keys: `document_type` (alias: `type`), `document_id`, `schema_version`, `date` / `datetime` / `created`, `calendar_period`, `title`, `source`, `read_only`, `meta`. Unknown keys are preserved as opaque app data.
+- `@block` keys:
+  - Identity (required, unique per file): `_id` (preferred; UUID or numeric/slug string), aliases: `block_id`, `id`.
+  - Kind: `section_type` (preferred; `lowercase_with_underscores`), aliases: `type`, `block_type`.
+  - Optional: `datetime`, `sources` (list of paths/URIs), `tags` (list of strings), `speaker`, `sentiment`, `indexing`, `title`, `page`, `position`.
+- `@plate` keys:
+  - Identity (required, unique among plates): `plate_id` (preferred), aliases: `_id`, `id`.
+  - Kind (required): `plate_type` (e.g., `table`, `chart`, `card`, `grid`, `kpi`, `embed`, `timeline`, `qa_thread`).
+  - Optional: `title`, `source_blocks` (ordered list of `_id`), `query` (filter object), `layout` (`stack`, `grid-2`, `horizontal`, `tabbed`, or object), `params` (renderer config).
+  - Note: Unknown `plate_type` values MUST NOT cause parse errors; fall back to displaying header + body.
+- Inline annotations (inside block body):
+  `=== {"comment":"...","sentiment_score":0.6} exact source phrase ===`
+  - JSON object between `===` delimiters; `sentiment_score` typically `-1.0` to `1.0`.
+  - Marks MUST NOT overlap.
+- Fenced typed segments (inside block body):
+  Standard Markdown fences `` ```lang `` (e.g., `thought`, `action_item`, `decision`, `html`, `svg`, `chart`, `python`, `json`, or `:::figure` / `:::plate` containers).
+
+Note on current repo code: `SPECIFICATION.md` recommends `_id` / `section_type` / `document_type`, while `src/structured_markdown/converter.py` emits `block_id` / `type` / `document_id`. Both `parser.py` and `index.html` accept all aliases seamlessly. When authoring new tools or agent notes, prefer the canonical v0.2 keys (`_id`, `section_type`, `document_type`).
+
+---
+
+## 2. Repository Map
+
+| File | Purpose |
+|------|---------|
+| `SPECIFICATION.md` | Normative SMD v0.2 spec, EBNF grammar, `@plate` model, SQLite/FTS5 schema |
+| `index.html` | Standalone browser viewer (zero build step; upload, drag-and-drop, paste, convert, compare, download) |
+| `src/structured_markdown/parser.py` | Reference Python parser (`parse_smd`, `parse_file`, tag helpers) |
+| `src/structured_markdown/converter.py` | Reference Markdown & PDF → `.smd` converter (`markdown_to_smd`, `pdf_to_smd`, `convert_file`) |
+| `src/structured_markdown/indexer.py` | Reference SQLite + FTS5 indexer (`SMDIndexer`, `SearchHit`) |
+| `src/structured_markdown/harness.py` | Reference in-memory agent controller & FastMCP server (`SMDAgent`, `smd-mcp`) |
+| `src/structured_markdown/__main__.py` | CLI entry point (`smd <file> [--json]`, `smd convert ...`) |
+| `examples/` | Sample `.smd` files (`Agilent_Transcript_1Q_2026.smd`, `AAPL_profile_with_chart.smd`, `fire_research_note.smd`, etc.) |
+| `tests/` | `test_parser.py` and `test_converter.py` |
+
+---
+
+## 3. How to Build a Conformant Parser
+
+Follow these exact steps in any language (Python, TypeScript/JS, Rust, Go):
+
+1. **Normalize line endings:** Replace `\r\n` and `\r` with `\n`.
+2. **Optional `@document`:** Match `^@document\s*$` (multiline, column 0).
+   - If present, locate the leading `{` immediately after the directive line and extract the JSON object using **brace-depth counting** that respects JSON double-quoted strings and `\` escapes. Do NOT use a naive regex like `\{.*?\}` (nested objects and braces in strings will break it).
+   - Parse with a strict RFC 8259 JSON parser.
+   - `preamble` = text from end of document JSON until the first line matching `^@(?:block|plate)\s*$` (strip optional leading `---\n` and trim).
+3. **Iterate entities:** Repeatedly match `^@(block|plate)\s*$` at column 0.
+   - Extract the following `{ ... }` JSON object with the same brace-matching scanner. Fail cleanly if missing or invalid JSON.
+   - Consume optional leading whitespace and a single `---\s*\n?` separator line. (The `---` after `@block` / `@plate` JSON is OPTIONAL.)
+   - `body` = text up to the next `^@(block|plate)\s*$` or EOF, trimmed.
+   - Watch out for `@block` appearing inside a fenced code block if building a strict parser; for production hardening, skip directive matches while inside triple-backtick fences.
+4. **Validate uniqueness:** Reject duplicate block IDs (`_id` / `block_id` / `id`) within a document, and reject duplicate `plate_id` values among plates. (Use separate sets for blocks and plates.)
+5. **Parse body segments (optional layer):**
+   - Split fenced blocks matching `` ```(\w*)\n(.*?)``` `` (DOTALL) into typed segments (`markdown`, `thought`, `action_item`, `html`, etc.).
+   - Extract inline annotations matching `===\s*(\{.*?\})\s+(.*?)\s*===` (parse JSON; preserve non-overlapping order).
+   - Extract `#hashtags` from prose (ignoring headings `# ` and URL anchors) if supporting body-level tags.
+
+Reference implementations to study directly:
+- Python: `src/structured_markdown/parser.py` (`_extract_json_object`, `_split_document`, `parse_smd`)
+- JavaScript: `index.html` (`extractJsonObject`, `parseSMD`, `parseBodySegments`, `annotateBlockHighlights`)
+
+---
+
+## 4. How to Build a Local Viewer
+
+You can start by opening or serving the repo's standalone `index.html`:
+```bash
+python -m http.server 8080   # visit http://localhost:8080
+```
+
+When building your own local viewer (single-file HTML, React/Vite/Next, Electron/Tauri, VS Code extension, or terminal UI):
+
+### Core Feature Checklist
+1. **File ingestion:**
+   - Local file picker & drag-and-drop for `.smd`, `.md`, `.markdown`, `.txt`.
+   - Paste modal: if text contains `@document`, `@block`, or `@plate` at line start, parse as SMD directly; otherwise auto-convert from Markdown.
+   - Watch/reload mode (for local dev servers or TUI tools) so live agent edits appear immediately.
+2. **Three-view switcher:**
+   - **Rendered (SMD)** — card per `@block` + `@plate` projection cards.
+   - **Raw** — exact source `.smd` text in monospace.
+   - **JSON** — parsed AST (`docHeader`, `preamble`, `blocks`, `plates`).
+3. **Block card anatomy:**
+   - Header bar: `block_id` badge, `section_type` pill, optional `speaker` / `datetime` / sentiment indicator dot.
+   - Tag row: clickable chips from `header.tags` plus inline `#hashtags`.
+   - Optional summary/highlight/takeaway drawers when `header.enrichment` is present.
+   - Body renderer: Markdown prose + styled fenced segments (e.g., distinct accent border for `thought`, `action_item`, `decision`) + inline `=== {meta} text ===` rendered as `<mark>` elements with tooltip showing `comment` and `sentiment_score`.
+4. **`@plate` rendering:**
+   - Render `plate_type`, `plate_id`, `title`, and metadata (`layout`, `source_blocks`, `query`).
+   - For `source_blocks`, resolve IDs to the referenced `@block` cards (respecting `layout`: `stack`, `grid-2`, `horizontal`, `tabbed`).
+   - For unknown `plate_type`, gracefully render header + Markdown body without crashing.
+5. **Navigation & filtering:**
+   - Filter chips by `tags`, `section_type`, and sentiment polarity.
+   - Full-text search across block bodies and headers.
+   - Anchor links (`#block-<id>`) so citations can jump directly to a block and pulse-highlight it.
+   - Export/download current document as valid `.smd`.
+   - Optional side-by-side compare mode (e.g., comparing two versions or two earnings quarters by matching topics/tags).
+
+### Security Rule for Local Viewers
+SMD blocks can carry fenced `html` widgets (such as embedded charts in `examples/AAPL_profile_with_chart.smd`). When rendering untrusted or third-party `.smd` files:
+- Escape all header strings and prose before injecting into HTML (`esc()`).
+- Render fenced `html` inside a sandboxed `<iframe sandbox="allow-scripts">` (or require an explicit user click to enable scripts), never directly via unrestricted `innerHTML` with script execution.
+
+---
+
+## 5. How to Build Converters (→ `.smd`)
+
+Every converter should follow 5 rules:
+1. Emit UTF-8 text starting with one `@document` block containing provenance (`source`, `created` ISO timestamp, `document_type`, `schema_version: "0.2"`, and `meta.extractor`).
+2. Assign **deterministic, unique `_id` values** (e.g., `b-0001` for MD sections, `p-0001` for PDF pages, `"0"`..`"N"` for sequential transcript turns, or URL/message-hash slugs for incremental feeds) so re-converting produces idempotent updates.
+3. Keep each `@block` focused on **one atomic unit** (one section, one page, one speaker turn, one email/message, one test case).
+4. Never break fenced code blocks when splitting text.
+5. Always verify output by round-tripping through `parse_smd()`.
+
+### Converter Recipes
+- **Plain Markdown (`.md`, `.txt`) → `.smd`:**
+  - Track `in_fence` state on `` ``` `` lines.
+  - Split on headings up to `split_level` (default `2`: `#` / `##`) or horizontal rules (`---`, `***`, `___`).
+  - Extract first `# ` heading as document `title`.
+  - Reference: `markdown_to_smd()` in `src/structured_markdown/converter.py` and `markdownToSMD()` in `index.html`.
+- **PDF (`.pdf`) → `.smd`:**
+  - Extract page-by-page using first available backend: `pymupdf` (`fitz`) → `pdfplumber` → `pypdf` → system `pdftotext -layout`.
+  - Clean trailing whitespace and collapse 3+ consecutive blank lines.
+  - Emit one `@block` per non-empty page with `_id: "p-0001"`, `section_type: "page"`, `page: 1`, `position: 1`.
+  - Record `page_count` and `extractor` in `@document.meta`.
+  - Reference: `pdf_to_smd()` in `src/structured_markdown/converter.py`.
+- **Transcripts / Meetings / Calls → `.smd`:**
+  - Emit one `@block` per speaker turn or Q&A exchange with numeric string IDs (`"0"`, `"1"`, …).
+  - Set `section_type` (e.g., `operator_comment`, `prepared_remarks`, `qa`), `speaker`, and optional `qa_thread_id`.
+- **Web Pages / HTML / RSS / Docs → `.smd`:**
+  - Convert main content to clean Markdown, split by section heading into `@block`s, preserve source URL in `@document.source` and per-block `sources`.
+- **Structured Feeds (Slack, GitHub Issues, CSV, SQL rows) → `.smd`:**
+  - One `@block` per message/issue/record; put IDs, authors, timestamps, labels, and status in JSON headers; keep body readable Markdown.
+- **Sidecar Annotations (for immutable PDFs/HTML):**
+  - Write `<original>.annotations.smd` using the same `@document` / `@block` shape with `sources` pointing to page/anchor locations.
+
+CLI usage of the reference converter:
+```bash
+smd convert report.pdf -o report.smd
+smd convert notes.md -o notes.smd --title "My Notes"
+```
+
+---
+
+## 6. How to Build Indexers & Search Pipelines
+
+Because every `@block` is already an atomic, self-describing chunk, **no chunking heuristics or ETL glue are required**.
+
+### Reference SQLite + FTS5 Schema
+```sql
+CREATE TABLE IF NOT EXISTS chunks (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    block_id    TEXT NOT NULL,
+    doc_id      TEXT NOT NULL,
+    doc_type    TEXT,
+    block_type  TEXT,
+    doc_date    TEXT,
+    tags        TEXT,        /* JSON array of strings */
+    content     TEXT,        /* raw block body */
+    header_json TEXT,        /* full block JSON header */
+    UNIQUE(doc_id, block_id)
+);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts
+USING fts5(
+    content,
+    content=chunks,
+    content_rowid=id,
+    tokenize='porter unicode61'
+);
+
+CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
+    INSERT INTO chunks_fts(rowid, content) VALUES (new.id, new.content);
+END;
+CREATE TRIGGER IF NOT EXISTS chunks_ad AFTER DELETE ON chunks BEGIN
+    INSERT INTO chunks_fts(chunks_fts, rowid, content) VALUES ('delete', old.id, old.content);
+END;
+CREATE TRIGGER IF NOT EXISTS chunks_au AFTER UPDATE ON chunks BEGIN
+    INSERT INTO chunks_fts(chunks_fts, rowid, content) VALUES ('delete', old.id, old.content);
+    INSERT INTO chunks_fts(rowid, content) VALUES (new.id, new.content);
+END;
+```
+
+### Design Rules
+- **Idempotency:** Key chunks on `(doc_id, block_id)`. Use `INSERT OR IGNORE` (append-only) or `INSERT ... ON CONFLICT(doc_id, block_id) DO UPDATE` (mutable live notes).
+- **Faceted filters:** Filter on `doc_type`, `block_type`, ISO `doc_date` bounds, and `tags` (AND semantics across requested tags).
+- **Hybrid / Vector RAG extension:** Generate one embedding per `@block` (include `section_type` + `tags` + body), keyed by `(doc_id, block_id)`. Combine BM25 FTS5 rank with cosine similarity via Reciprocal Rank Fusion (RRF).
+- **Reference:** `src/structured_markdown/indexer.py` (`SMDIndexer`).
+
+---
+
+## 7. How Agents Should Take Better Notes with SMD
+
+When acting as a research, coding, or personal-knowledge agent, write notes as `.smd` instead of flat `.md`:
+
+1. **One fact/decision/finding per `@block`:** Small, focused blocks make later retrieval, citation, and patching cheap and accurate.
+2. **Always assign stable `_id`s:** Use UUIDs or readable deterministic IDs (e.g., `decision-2026-12-28-auth`, `exp-004`). Never renumber existing blocks when appending new ones.
+3. **Classify with `section_type`:** Use consistent lowercase snake_case values such as `summary`, `observation`, `finding`, `hypothesis`, `decision`, `risk`, `question`, `action_item`, `meeting_note`, `qa`, `log`, `reference`.
+4. **Put provenance in JSON headers:** Record `datetime` (ISO-8601) and `sources` (file paths, URLs, line ranges, commit SHAs, or other block IDs).
+5. **Tag for retrieval:** Populate `tags` in JSON for deterministic filtering and optionally use `#hashtags` in prose.
+6. **Separate thinking from conclusions:** Put scratch reasoning, open questions, or follow-ups in fenced segments (```` ```thought ````, ```` ```action_item ````, ```` ```evidence ````).
+7. **Annotate verbatim quotes inline:** Use `=== {"comment":"why it matters","sentiment_score":0.5} exact quote ===` rather than losing the link between source text and commentary. Keep marks non-overlapping.
+8. **Patch, don't rewrite:** When updating a note or adding tags/highlights, edit only the target `@block` rather than regenerating the entire file.
+9. **Use `@plate` for rollups:** Keep authoritative facts in `@block`s and define `@plate` views (e.g., `source_blocks` list or `query`) for summaries, dashboards, or handoff digests.
+
+### Minimal System Prompt Snippet for Note-Taking Agents
+
+```text
+Maintain notes in Structured Markdown (.smd) v0.2:
+- Start each file with one @document JSON header (document_type, date, title).
+- Write one atomic @block per finding, decision, log entry, or task with a unique _id,
+  section_type, ISO datetime, tags array, and sources array.
+- Use valid RFC 8259 JSON headers followed by `---` and clean Markdown body.
+- Use ```thought and ```action_item fences for internal reasoning and next steps.
+- Use non-overlapping inline marks: === {"comment":"...","sentiment_score":0.0} phrase ===
+- Update existing blocks by _id rather than rewriting the whole file.
+```
+
+---
+
+## 8. Reference Agent Harness & MCP Tools (`smd-mcp`)
+
+`src/structured_markdown/harness.py` demonstrates a safe read → stage-in-memory → explicit-save pattern so LLMs never corrupt raw `.smd` files directly.
+
+Tools exposed by `smd-mcp`:
+- `read` (function `_tool_read`) — paginated flat block list (`path`, `path/*?limit=5&offset=0`, `path/<block_id>`)
+- `search` — load/query with URL-like filters (`path/*?filters=type:qa,tags:guidance`) + `next_block_id` / `previous_block_id`
+- `filter_blocks` — filter the currently loaded document without reloading
+- `read_document` — return document-level metadata summary
+- `read_next_block` / `read_next_qa` — sequential navigation
+- `add_enrichment` / `edit_enrichment` / `del_enrichment` — typed CRUD over block enrichments (auto-assigns `enrichment_id` for `highlights`)
+- `write_sentiment` — write structured sentiment excerpts
+- `write_tags` — replace a block's tags list
+- `save` — the ONLY operation that writes to disk
+
+---
+
+## 9. Verification Commands
+
+Run these checks whenever you implement or modify an SMD parser, converter, viewer, or indexer:
+
+```bash
+# Install editable with optional dependencies
+python -m pip install -e '.[pdf,mcp]'
+
+# Run test suite (parser, @plate, markdown/PDF converters, SQLite/FTS5 indexer)
+python -m pytest tests/ -q
+
+# Inspect an SMD file or emit parsed JSON
+smd examples/fire_research_note.smd
+smd examples/Agilent_Transcript_1Q_2026.smd --json
+
+# Convert and verify round-trip
+smd convert notes.md -o /tmp/notes.smd && smd /tmp/notes.smd --json > /dev/null
+
+# Launch local viewer
+python -m http.server 8080
+```
+
+Acceptance checklist for any generated tool:
+- Parses all files in `examples/` without errors.
+- Rejects malformed JSON headers and duplicate block IDs / duplicate plate IDs.
+- Preserves fenced code blocks (including `#` lines and `@block` strings inside fences).
+- Handles both LF and CRLF line endings and optional `---` separators after `@block`/`@plate`.
+- Preserves unknown JSON keys untouched on round-trip.
+- Passes round-trip: `parse_smd(convert(input))` succeeds with zero lost sections/pages.
