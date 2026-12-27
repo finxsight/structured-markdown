@@ -96,7 +96,7 @@ Parsers MUST accept canonical v0.2 keys and SHOULD accept legacy aliases for com
   - JSON object between `===` delimiters; `sentiment_score` typically `-1.0` to `1.0`.
   - Marks MUST NOT overlap.
 - Fenced typed segments (inside block body):
-  Standard Markdown fences `` ```lang `` (e.g., `thought`, `action_item`, `decision`, `html`, `svg`, `chart`, `python`, `json`, or `:::figure` / `:::plate` containers).
+  Standard Markdown fences `` ```lang `` (e.g., `thought`, `action_item`, `decision`, `html`, `svg`, `chart`, `python`, `json`) and inline `:::figure` containers (with nested `:::chart` / `:::note` blocks).
 
 Note on current repo code: `SPECIFICATION.md` recommends `_id` / `section_type` / `document_type`, while `src/structured_markdown/converter.py` emits `block_id` / `type` / `document_id`. Both `parser.py` and `index.html` accept all aliases seamlessly. When authoring new tools or agent notes, prefer the canonical v0.2 keys (`_id`, `section_type`, `document_type`).
 
@@ -344,7 +344,7 @@ python -m http.server 8080
 
 Acceptance checklist for any generated tool:
 - Parses all files in `examples/` without errors.
-- Rejects malformed JSON headers and duplicate block IDs / duplicate plate IDs.
+- Rejects malformed JSON headers and duplicate block IDs.
 - Preserves fenced code blocks (including `#` lines and `@block` strings inside fences).
 - Handles both LF and CRLF line endings and optional `---` separators after `@block`.
 - Parses nested `:::figure` / `:::chart` / `:::note` containers without prematurely closing on inner `:::` lines.

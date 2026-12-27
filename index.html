@@ -318,13 +318,6 @@ mark.inline-highlight:hover { filter: brightness(0.92); }
     font-weight: 500; transition: all 0.15s; }
 .upload-action-btn:hover { background: #323257; color: #fff; border-color: #556; }
 .upload-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.plate-card { background: #f8faff; border: 1px solid #cdd8f6; border-left: 4px solid #4a6cf7;
-    border-radius: 10px; margin-bottom: 18px; overflow: hidden; }
-.plate-card-header { display: flex; align-items: center; gap: 10px; padding: 10px 16px;
-    background: #eef2ff; border-bottom: 1px solid #d9e2fb; }
-.plate-badge { font-size: 10px; padding: 3px 9px; background: #4a6cf7; color: #fff;
-    border-radius: 6px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.6px; }
-.plate-meta { font-size: 12px; color: #475569; padding: 8px 16px; border-bottom: 1px solid #e2e8f0; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 20, 40, 0.65);
     display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
 .modal-backdrop.open { display: flex; }
@@ -853,7 +846,6 @@ function makeBlockRecord(header, headerText, bodyText) {
 function parseSMD(text) {
   text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const blocks = [];
-  const plates = [];
   let docHeader = null;
   let preamble = '';
   let rest = text;
@@ -868,10 +860,10 @@ function parseSMD(text) {
     } else {
       rest = afterDoc;
     }
-    const nextEnt = /^@(?:block|plate)\s*$/m.exec(rest);
-    if (nextEnt) {
-      preamble = rest.slice(0, nextEnt.index).replace(/^\s*---\s*\n?/, '').trim();
-      rest = rest.slice(nextEnt.index);
+    const nextBlk = /^@block\s*$/m.exec(rest);
+    if (nextBlk) {
+      preamble = rest.slice(0, nextBlk.index).replace(/^\s*---\s*\n?/, '').trim();
+      rest = rest.slice(nextBlk.index);
     } else {
       preamble = rest.replace(/^\s*---\s*\n?/, '').trim();
       rest = '';
@@ -879,10 +871,9 @@ function parseSMD(text) {
   }
 
   while (rest.length) {
-    const entMatch = /^@(block|plate)\s*$/m.exec(rest);
-    if (!entMatch) break;
-    const kind = entMatch[1];
-    const afterDirective = rest.slice(entMatch.index + entMatch[0].length);
+    const blkMatch = /^@block\s*$/m.exec(rest);
+    if (!blkMatch) break;
+    const afterDirective = rest.slice(blkMatch.index + blkMatch[0].length);
     const extracted = extractJsonObject(afterDirective);
     if (!extracted) break;
     let header;
@@ -890,43 +881,13 @@ function parseSMD(text) {
     let afterJson = afterDirective.slice(extracted.end);
     const sepMatch = afterJson.match(/^\s*---\s*\n?/);
     if (sepMatch) afterJson = afterJson.slice(sepMatch[0].length);
-    const nextEnt = /^@(?:block|plate)\s*$/m.exec(afterJson);
-    const bodyText = (nextEnt ? afterJson.slice(0, nextEnt.index) : afterJson).trim();
-    rest = nextEnt ? afterJson.slice(nextEnt.index) : '';
-    if (kind === 'plate') {
-      plates.push({
-        kind: 'plate',
-        plate_id: header.plate_id != null ? String(header.plate_id) : String(header._id || ''),
-        plate_type: header.plate_type || header.type || 'plate',
-        header,
-        raw_header: extracted.raw,
-        body_text: bodyText,
-      });
-    } else {
-      blocks.push(makeBlockRecord(header, extracted.raw, bodyText));
-    }
+    const nextBlk = /^@block\s*$/m.exec(afterJson);
+    const bodyText = (nextBlk ? afterJson.slice(0, nextBlk.index) : afterJson).trim();
+    rest = nextBlk ? afterJson.slice(nextBlk.index) : '';
+    blocks.push(makeBlockRecord(header, extracted.raw, bodyText));
   }
 
-  return { docHeader, preamble, blocks, plates };
-}
-
-function renderPlate(plate) {
-  const metaParts = [];
-  if (plate.header.layout) metaParts.push(`layout: ${typeof plate.header.layout === 'string' ? plate.header.layout : JSON.stringify(plate.header.layout)}`);
-  if (Array.isArray(plate.header.source_blocks) && plate.header.source_blocks.length) {
-    metaParts.push(`sources: ${plate.header.source_blocks.join(', ')}`);
-  }
-  if (plate.header.query) metaParts.push(`query: ${JSON.stringify(plate.header.query)}`);
-  return `
-    <div class="plate-card">
-      <div class="plate-card-header">
-        <span class="plate-badge">PLATE · ${esc(plate.plate_type || 'view')}</span>
-        <span class="block-id">${esc(plate.plate_id || 'plate')}</span>
-        ${plate.header.title ? `<span class="speaker">${esc(plate.header.title)}</span>` : ''}
-      </div>
-      ${metaParts.length ? `<div class="plate-meta">${esc(metaParts.join(' · '))}</div>` : ''}
-      ${plate.body_text ? `<div class="body-text">${simpleMD(plate.body_text)}</div>` : ''}
-    </div>`;
+  return { docHeader, preamble, blocks };
 }
 
 // ---- Sentiment color ----
@@ -1246,7 +1207,7 @@ let currentView = 'smd';
 function renderAll(data, rawText) {
   currentData = data;
   if (rawText !== undefined) currentRawText = rawText;
-  const { docHeader, blocks, plates = [] } = data;
+  const { docHeader, blocks } = data;
   const dlBtn = document.getElementById('btn-download-smd');
   if (dlBtn) dlBtn.disabled = !currentRawText;
 
@@ -1281,7 +1242,6 @@ function renderAll(data, rawText) {
 
   const metaParts = [];
   if (blocks.length) metaParts.push(`${blocks.length} blocks`);
-  if (plates.length) metaParts.push(`${plates.length} plates`);
   if (docHeader && docHeader.document_type) metaParts.push(`document_type: ${docHeader.document_type}`);
   document.getElementById('doc-meta').textContent = metaParts.join(' · ');
 
@@ -1311,11 +1271,10 @@ function renderAll(data, rawText) {
     block._styleResult = run_styles(block, styles);
   }
 
-  // 5. Clear active filters & render blocks (+ plates)
+  // 5. Clear active filters & render blocks
   document.getElementById('active-filters').innerHTML = '';
   const container = document.getElementById('blocks-container');
-  const platesHtml = plates.length ? plates.map(p => renderPlate(p)).join('') : '';
-  container.innerHTML = blocks.map((b, i) => renderBlock(b, i)).join('') + platesHtml;
+  container.innerHTML = blocks.map((b, i) => renderBlock(b, i)).join('');
   initFilterChips();
   if (currentView === 'json') {
     document.getElementById('json-view').textContent = JSON.stringify(currentData, null, 2);
@@ -2239,7 +2198,7 @@ document.getElementById('btn-view-json').addEventListener('click', () => setView
 
 // ---- Client-side Markdown -> SMD Converter ----
 function isSMDText(text) {
-  return /^@(?:document|block|plate)\b/m.test(text);
+  return /^@(?:document|block)\s*$/m.test(text);
 }
 
 function slugifyId(value) {
@@ -2327,7 +2286,7 @@ function loadTextContent(rawInput, sourceName = 'pasted.md') {
   const isSMD = isSMDText(rawInput);
   const smdText = isSMD ? rawInput : markdownToSMD(rawInput, sourceName);
   const parsed = parseSMD(smdText);
-  if (!parsed.blocks.length && !parsed.plates.length) {
+  if (!parsed.blocks.length) {
     alert('Could not parse any @block entities from this input.');
     return;
   }

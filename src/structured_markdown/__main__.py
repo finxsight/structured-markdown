@@ -37,17 +37,6 @@ def _serialize(doc):
                     for s in entity.segments
                 ],
             })
-        elif kind == "plate":
-            items.append({
-                "type": "plate",
-                "plate_id": entity.plate_id,
-                "plate_type": entity.plate_type,
-                "header": entity.header,
-                "segments": [
-                    {"type": s.type, "content": s.content}
-                    for s in entity.segments
-                ],
-            })
         else:  # document
             items.append({
                 "type": "document",
@@ -117,7 +106,6 @@ def main():
         print(f"Document: {path.name if path.exists() else '<stdin>'}")
         print(f"  Entities: {len(doc.entities)}")
         print(f"  Blocks:   {len(doc.blocks)}")
-        print(f"  Plates:   {len(getattr(doc, 'plates', []))}")
         print(f"  Tags:     {all_tags(doc)}")
         print()
 

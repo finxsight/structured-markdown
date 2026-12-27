@@ -5,10 +5,11 @@ Parses .smd text into lightweight namespace objects:
 
     @document { json }  [---]  [title preamble]
     @block { json }  [---]  body …
-    @plate { json }  [---]  body …
+
+Plates live inline inside ``@block`` bodies using fenced ``:::figure ... :::``
+containers (with optional nested ``:::chart`` and ``:::note`` blocks).
 
 Block identity: ``_id`` (preferred), then ``block_id``, then ``id``.
-Plate identity: ``plate_id`` (preferred), then ``_id``, then ``id``.
 """
 
 from __future__ import annotations
@@ -63,9 +64,8 @@ class MissingSeparatorError(ParseError):
 
 _RE_DOC = re.compile(r"^@document\s*$", re.MULTILINE)
 _RE_BLOCK = re.compile(r"^@block\s*$", re.MULTILINE)
-_RE_PLATE = re.compile(r"^@plate\s*$", re.MULTILINE)
-_RE_ENTITY = re.compile(r"^@(block|plate)\s*$", re.MULTILINE)
 _FENCED_BLOCK = re.compile(r"```(\w*)\n(.*?)```", re.DOTALL)
+_RE_DIRECTIVE_OPEN = re.compile(r"^:::([a-zA-Z][\w-]*)\b")
 
 
 def _extract_json_object(text: str) -> Tuple[Optional[str], int]:
@@ -145,26 +145,6 @@ def _block(
     )
 
 
-def _plate(
-    plate_id: str,
-    header: dict,
-    raw_header: str,
-    segments: list,
-    body_text: str,
-) -> SimpleNamespace:
-    return SimpleNamespace(
-        kind="plate",
-        plate_id=plate_id,
-        plate_type=header.get("plate_type") or header.get("type"),
-        header=header,
-        raw_header=raw_header,
-        segments=segments,
-        body_text=body_text,
-        source_blocks=header.get("source_blocks", []),
-        query=header.get("query"),
-    )
-
-
 def _document(header: dict | None = None, raw_header: str = "") -> SimpleNamespace:
     return SimpleNamespace(
         kind="document",
@@ -177,7 +157,6 @@ def _document(header: dict | None = None, raw_header: str = "") -> SimpleNamespa
 def _finalize(doc: SimpleNamespace) -> SimpleNamespace:
     doc.blocks = [e for e in doc.entities if getattr(e, "kind", None) == "block"]
     doc.documents = [e for e in doc.entities if getattr(e, "kind", None) == "document"]
-    doc.plates = [e for e in doc.entities if getattr(e, "kind", None) == "plate"]
     if not getattr(doc, "header", None) and doc.documents:
         doc.header = doc.documents[0].header
     elif not getattr(doc, "header", None):
@@ -191,17 +170,16 @@ def _seg(type: str, content: str) -> SimpleNamespace:
     return SimpleNamespace(type=type, content=content)
 
 
-def _split_document(text: str) -> Tuple[Optional[dict], str, str, list[tuple[str, dict, str, str]]]:
-    """Return (doc_header, doc_raw_header, preamble, entities).
+def _split_document(text: str) -> Tuple[Optional[dict], str, str, list[tuple[dict, str, str]]]:
+    """Return (doc_header, doc_raw_header, preamble, blocks).
 
-    Each item in ``entities`` is ``(kind, meta, raw_header, body)`` where
-    ``kind`` is ``"block"`` or ``"plate"``.
+    Each item in ``blocks`` is ``(meta, raw_header, body)``.
     """
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     doc_header: Optional[dict] = None
     doc_raw_header = ""
     preamble = ""
-    entities: list[tuple[str, dict, str, str]] = []
+    blocks: list[tuple[dict, str, str]] = []
 
     rest = text
     doc_match = _RE_DOC.search(text)
@@ -218,23 +196,22 @@ def _split_document(text: str) -> Tuple[Optional[dict], str, str, list[tuple[str
         else:
             rest = after_doc
 
-        next_ent = _RE_ENTITY.search(rest)
-        if next_ent:
-            preamble = rest[: next_ent.start()]
-            rest = rest[next_ent.start() :]
+        next_blk = _RE_BLOCK.search(rest)
+        if next_blk:
+            preamble = rest[: next_blk.start()]
+            rest = rest[next_blk.start() :]
         else:
             preamble = rest
             rest = ""
 
     while rest:
-        match = _RE_ENTITY.search(rest)
+        match = _RE_BLOCK.search(rest)
         if not match:
             break
-        kind = match.group(1)
         after_directive = rest[match.end() :]
         json_str, json_end = _extract_json_object(after_directive)
         if json_str is None:
-            raise MissingSeparatorError(kind)
+            raise MissingSeparatorError("block")
 
         try:
             meta = json.loads(json_str)
@@ -245,17 +222,17 @@ def _split_document(text: str) -> Tuple[Optional[dict], str, str, list[tuple[str
         sep_match = re.match(r"\s*---\s*\n?", after_json)
         body_start = json_end + (sep_match.end() if sep_match else 0)
 
-        next_ent = _RE_ENTITY.search(after_directive, body_start)
-        if next_ent:
-            body = after_directive[body_start : next_ent.start()]
-            rest = after_directive[next_ent.start() :]
+        next_blk = _RE_BLOCK.search(after_directive, body_start)
+        if next_blk:
+            body = after_directive[body_start : next_blk.start()]
+            rest = after_directive[next_blk.start() :]
         else:
             body = after_directive[body_start:]
             rest = ""
 
-        entities.append((kind, meta, json_str, body))
+        blocks.append((meta, json_str, body))
 
-    return doc_header, doc_raw_header, preamble, entities
+    return doc_header, doc_raw_header, preamble, blocks
 
 
 def parse_smd(text: str) -> SimpleNamespace:
@@ -264,7 +241,7 @@ def parse_smd(text: str) -> SimpleNamespace:
     doc.entities = []
     doc.preamble = ""
 
-    doc_header, doc_raw, preamble, raw_entities = _split_document(text)
+    doc_header, doc_raw, preamble, raw_blocks = _split_document(text)
     doc.preamble = preamble.strip()
 
     if doc_header is not None:
@@ -273,30 +250,9 @@ def parse_smd(text: str) -> SimpleNamespace:
         doc.header = doc_header
 
     seen_ids: set[str] = set()
-    seen_plate_ids: set[str] = set()
-    for kind, meta, raw_header, body_text in raw_entities:
+    for meta, raw_header, body_text in raw_blocks:
         body_text = body_text.strip()
         segments = _parse_body_segments(body_text)
-
-        if kind == "plate":
-            plate_id = None
-            for key in ("plate_id", "_id", "id"):
-                val = meta.get(key)
-                if val not in (None, "") and not isinstance(val, bool):
-                    plate_id = str(val).strip()
-                    break
-            if plate_id is not None:
-                if plate_id in seen_plate_ids:
-                    raise DuplicateBlockIdError(plate_id)
-                seen_plate_ids.add(plate_id)
-            doc.entities.append(_plate(
-                plate_id=plate_id or "",
-                header=meta,
-                raw_header=raw_header,
-                segments=segments,
-                body_text=body_text,
-            ))
-            continue
 
         block_id = _block_id_from_header(meta)
         if block_id is not None:
@@ -324,6 +280,44 @@ def parse_file(path: str | Path) -> SimpleNamespace:
     return parse_smd(text)
 
 
+def _split_directive_blocks(text: str) -> list:
+    """Split inline ``:::directive ... :::`` containers (nesting-aware) from prose."""
+    lines = text.split("\n")
+    segments: list = []
+    buf: list[str] = []
+    i = 0
+
+    def flush_buf() -> None:
+        joined = "\n".join(buf)
+        if joined.strip():
+            segments.append(_seg("markdown", joined))
+        buf.clear()
+
+    while i < len(lines):
+        m = _RE_DIRECTIVE_OPEN.match(lines[i].strip())
+        if m:
+            flush_buf()
+            kind = m.group(1)
+            block_lines = [lines[i]]
+            depth = 1
+            i += 1
+            while i < len(lines) and depth > 0:
+                stripped = lines[i].strip()
+                if _RE_DIRECTIVE_OPEN.match(stripped):
+                    depth += 1
+                elif stripped == ":::":
+                    depth -= 1
+                block_lines.append(lines[i])
+                i += 1
+            segments.append(_seg(kind, "\n".join(block_lines)))
+        else:
+            buf.append(lines[i])
+            i += 1
+
+    flush_buf()
+    return segments
+
+
 def _parse_body_segments(body: str) -> list:
     if not body:
         return []
@@ -334,10 +328,7 @@ def _parse_body_segments(body: str) -> list:
     for match in _FENCED_BLOCK.finditer(body):
         start = match.start()
         if start > last_end:
-            text = body[last_end:start]
-            stripped = text.strip()
-            if stripped:
-                segments.append(_seg("markdown", text))
+            segments.extend(_split_directive_blocks(body[last_end:start]))
 
         seg_type = match.group(1) or "unknown"
         content = match.group(2)
@@ -345,10 +336,7 @@ def _parse_body_segments(body: str) -> list:
         last_end = match.end()
 
     if last_end < len(body):
-        text = body[last_end:]
-        stripped = text.strip()
-        if stripped:
-            segments.append(_seg("markdown", text))
+        segments.extend(_split_directive_blocks(body[last_end:]))
 
     return segments
 

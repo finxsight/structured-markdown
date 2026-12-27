@@ -1,4 +1,4 @@
-"""Tests for the SMD converter (Markdown & PDF -> SMD) and @plate parsing."""
+"""Tests for the SMD converter (Markdown & PDF -> SMD) and inline :::figure plate parsing."""
 
 import sys
 from pathlib import Path
@@ -17,61 +17,74 @@ from structured_markdown import (
 )
 
 
-def test_parse_plate():
+def test_parse_inline_figure_plate():
     text = """@document
 {
-    "document_id": "doc-plates",
+    "document_type": "financial_report",
     "schema_version": "0.2"
 }
 ---
 
 @block
 {
-    "block_id": "b-001",
-    "type": "summary"
+    "_id": "snapshot-q3-2026",
+    "section_type": "plate_snapshot"
 }
 ---
-Revenue rose 12% YoY.
+Intro line.
 
-@plate
-{
-    "plate_id": "p-kpi",
-    "plate_type": "kpi",
-    "title": "Headline Metrics",
-    "source_blocks": ["b-001"],
-    "layout": "horizontal"
-}
----
-Key metric summary plate.
+:::figure id=fig-headline-snapshot kind=table
+title: GS.US — Q3 FY2026 Snapshot
+caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35)
+source: Financial facts ledger
+
+:::chart
+show_table: true
+show_notes: true
+:::
+
+| id | Metric | Actual | Signal |
+|---|---|---:|---|
+| revenue | **Revenue** | $18.68B | improving |
+
+:::note id=revenue role=driver label="Revenue"
+Equities-financing and incentive-fee driven. [S1]
+:::
+:::
+
+Outro line.
 """
     doc = parse_smd(text)
     assert len(doc.blocks) == 1
-    assert len(doc.plates) == 1
-    assert doc.plates[0].plate_id == "p-kpi"
-    assert doc.plates[0].plate_type == "kpi"
-    assert doc.plates[0].source_blocks == ["b-001"]
-    assert "Key metric" in doc.plates[0].body_text
+    assert not hasattr(doc, "plates")
+    seg_types = [s.type for s in doc.blocks[0].segments]
+    assert seg_types == ["markdown", "figure", "markdown"]
+    fig_content = doc.blocks[0].segments[1].content
+    assert "fig-headline-snapshot" in fig_content
+    assert ":::chart" in fig_content
+    assert ":::note id=revenue" in fig_content
+    assert fig_content.rstrip().endswith(":::")
 
 
-def test_duplicate_plate_id_raises():
-    text = """@plate
+def test_at_plate_not_supported():
+    text = """@block
 {
-    "plate_id": "p-dup",
-    "plate_type": "card"
+    "_id": "b-001"
 }
 ---
-One
+Body
 
 @plate
 {
-    "plate_id": "p-dup",
-    "plate_type": "table"
+    "plate_id": "p-legacy",
+    "plate_type": "card"
 }
 ---
-Two
+Should not be parsed as a separate directive.
 """
-    with pytest.raises(ParseError):
-        parse_smd(text)
+    doc = parse_smd(text)
+    assert not hasattr(doc, "plates")
+    assert len(doc.blocks) == 1
 
 
 def test_markdown_to_smd_roundtrip():
