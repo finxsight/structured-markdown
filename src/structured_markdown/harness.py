@@ -49,7 +49,7 @@ Usage
     smd-mcp
 
     # Programmatic use
-    from semantic_markdown.harness import SMDAgent
+    from structured_markdown.harness import SMDAgent
 
     agent = SMDAgent()
     result = agent.search("transcript.smd")

@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from semantic_markdown.parser import _split_document  # noqa: E402
+from structured_markdown.parser import _split_document  # noqa: E402
 
 
 def _migrate_doc(header: dict) -> dict:

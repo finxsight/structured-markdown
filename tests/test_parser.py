@@ -1,4 +1,4 @@
-"""Tests for the Semantic Markdown reference parser."""
+"""Tests for the Structured Markdown reference parser."""
 
 import json
 import os
@@ -8,7 +8,7 @@ from pathlib import Path
 # Add src to path so tests can run standalone
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from semantic_markdown import (
+from structured_markdown import (
     parse_smd, ParseError,
     all_tags, filter_by_tag, filter_by_type, tag_co_occurrence,
 )
@@ -360,7 +360,7 @@ def test_no_blocks():
 def test_parse_agilent_transcript_example():
     examples_dir = Path(__file__).resolve().parent.parent / "examples"
     path = examples_dir / "Agilent_Transcript_1Q_2026.smd"
-    from semantic_markdown import parse_file
+    from structured_markdown import parse_file
 
     doc = parse_file(path)
     assert doc.header.get("document_type") == "earnings_transcript"
@@ -376,7 +376,7 @@ def test_parse_example_notebook():
     notebook_file = examples_dir / "notebook.smd"
     if not notebook_file.exists():
         return
-    from semantic_markdown import parse_file
+    from structured_markdown import parse_file
     doc = parse_file(notebook_file)
     assert len(doc.blocks) == 3
     assert doc.blocks[0].block_id == "day-2026-01-15"

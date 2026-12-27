@@ -1,12 +1,14 @@
 """
-SMD Parser — reference implementation (v0.2, FIRE-aligned).
+SMD Parser — reference implementation for Structured Markdown (v0.2, FIRE-aligned).
 
 Parses .smd text into lightweight namespace objects:
 
     @document { json }  [---]  [title preamble]
     @block { json }  [---]  body …
+    @plate { json }  [---]  body …
 
 Block identity: ``_id`` (preferred), then ``block_id``, then ``id``.
+Plate identity: ``plate_id`` (preferred), then ``_id``, then ``id``.
 """
 
 from __future__ import annotations
@@ -61,6 +63,8 @@ class MissingSeparatorError(ParseError):
 
 _RE_DOC = re.compile(r"^@document\s*$", re.MULTILINE)
 _RE_BLOCK = re.compile(r"^@block\s*$", re.MULTILINE)
+_RE_PLATE = re.compile(r"^@plate\s*$", re.MULTILINE)
+_RE_ENTITY = re.compile(r"^@(block|plate)\s*$", re.MULTILINE)
 _FENCED_BLOCK = re.compile(r"```(\w*)\n(.*?)```", re.DOTALL)
 
 
@@ -141,6 +145,26 @@ def _block(
     )
 
 
+def _plate(
+    plate_id: str,
+    header: dict,
+    raw_header: str,
+    segments: list,
+    body_text: str,
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        kind="plate",
+        plate_id=plate_id,
+        plate_type=header.get("plate_type") or header.get("type"),
+        header=header,
+        raw_header=raw_header,
+        segments=segments,
+        body_text=body_text,
+        source_blocks=header.get("source_blocks", []),
+        query=header.get("query"),
+    )
+
+
 def _document(header: dict | None = None, raw_header: str = "") -> SimpleNamespace:
     return SimpleNamespace(
         kind="document",
@@ -153,6 +177,7 @@ def _document(header: dict | None = None, raw_header: str = "") -> SimpleNamespa
 def _finalize(doc: SimpleNamespace) -> SimpleNamespace:
     doc.blocks = [e for e in doc.entities if getattr(e, "kind", None) == "block"]
     doc.documents = [e for e in doc.entities if getattr(e, "kind", None) == "document"]
+    doc.plates = [e for e in doc.entities if getattr(e, "kind", None) == "plate"]
     if not getattr(doc, "header", None) and doc.documents:
         doc.header = doc.documents[0].header
     elif not getattr(doc, "header", None):
@@ -166,12 +191,17 @@ def _seg(type: str, content: str) -> SimpleNamespace:
     return SimpleNamespace(type=type, content=content)
 
 
-def _split_document(text: str) -> Tuple[Optional[dict], str, str, list[tuple[dict, str, str]]]:
-    """Return (doc_header, doc_raw_header, preamble, blocks)."""
+def _split_document(text: str) -> Tuple[Optional[dict], str, str, list[tuple[str, dict, str, str]]]:
+    """Return (doc_header, doc_raw_header, preamble, entities).
+
+    Each item in ``entities`` is ``(kind, meta, raw_header, body)`` where
+    ``kind`` is ``"block"`` or ``"plate"``.
+    """
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     doc_header: Optional[dict] = None
     doc_raw_header = ""
     preamble = ""
-    blocks: list[tuple[dict, str, str]] = []
+    entities: list[tuple[str, dict, str, str]] = []
 
     rest = text
     doc_match = _RE_DOC.search(text)
@@ -188,22 +218,23 @@ def _split_document(text: str) -> Tuple[Optional[dict], str, str, list[tuple[dic
         else:
             rest = after_doc
 
-        next_block = _RE_BLOCK.search(rest)
-        if next_block:
-            preamble = rest[: next_block.start()]
-            rest = rest[next_block.start() :]
+        next_ent = _RE_ENTITY.search(rest)
+        if next_ent:
+            preamble = rest[: next_ent.start()]
+            rest = rest[next_ent.start() :]
         else:
             preamble = rest
             rest = ""
 
     while rest:
-        match = _RE_BLOCK.search(rest)
+        match = _RE_ENTITY.search(rest)
         if not match:
             break
+        kind = match.group(1)
         after_directive = rest[match.end() :]
         json_str, json_end = _extract_json_object(after_directive)
         if json_str is None:
-            raise MissingSeparatorError("block")
+            raise MissingSeparatorError(kind)
 
         try:
             meta = json.loads(json_str)
@@ -214,17 +245,17 @@ def _split_document(text: str) -> Tuple[Optional[dict], str, str, list[tuple[dic
         sep_match = re.match(r"\s*---\s*\n?", after_json)
         body_start = json_end + (sep_match.end() if sep_match else 0)
 
-        next_block = _RE_BLOCK.search(after_directive, body_start)
-        if next_block:
-            body = after_directive[body_start : next_block.start()]
-            rest = after_directive[next_block.start() :]
+        next_ent = _RE_ENTITY.search(after_directive, body_start)
+        if next_ent:
+            body = after_directive[body_start : next_ent.start()]
+            rest = after_directive[next_ent.start() :]
         else:
             body = after_directive[body_start:]
             rest = ""
 
-        blocks.append((meta, json_str, body))
+        entities.append((kind, meta, json_str, body))
 
-    return doc_header, doc_raw_header, preamble, blocks
+    return doc_header, doc_raw_header, preamble, entities
 
 
 def parse_smd(text: str) -> SimpleNamespace:
@@ -233,7 +264,7 @@ def parse_smd(text: str) -> SimpleNamespace:
     doc.entities = []
     doc.preamble = ""
 
-    doc_header, doc_raw, preamble, raw_blocks = _split_document(text)
+    doc_header, doc_raw, preamble, raw_entities = _split_document(text)
     doc.preamble = preamble.strip()
 
     if doc_header is not None:
@@ -242,15 +273,37 @@ def parse_smd(text: str) -> SimpleNamespace:
         doc.header = doc_header
 
     seen_ids: set[str] = set()
-    for meta, raw_header, body_text in raw_blocks:
+    seen_plate_ids: set[str] = set()
+    for kind, meta, raw_header, body_text in raw_entities:
+        body_text = body_text.strip()
+        segments = _parse_body_segments(body_text)
+
+        if kind == "plate":
+            plate_id = None
+            for key in ("plate_id", "_id", "id"):
+                val = meta.get(key)
+                if val not in (None, "") and not isinstance(val, bool):
+                    plate_id = str(val).strip()
+                    break
+            if plate_id is not None:
+                if plate_id in seen_plate_ids:
+                    raise DuplicateBlockIdError(plate_id)
+                seen_plate_ids.add(plate_id)
+            doc.entities.append(_plate(
+                plate_id=plate_id or "",
+                header=meta,
+                raw_header=raw_header,
+                segments=segments,
+                body_text=body_text,
+            ))
+            continue
+
         block_id = _block_id_from_header(meta)
         if block_id is not None:
             if block_id in seen_ids:
                 raise DuplicateBlockIdError(block_id)
             seen_ids.add(block_id)
 
-        body_text = body_text.strip()
-        segments = _parse_body_segments(body_text)
         block = _block(
             block_id=block_id or "",
             header=meta,

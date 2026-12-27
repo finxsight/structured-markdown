@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SMD Viewer</title>
+<title>SMD Viewer — Structured Markdown</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -237,6 +237,51 @@ mark.inline-highlight:hover { filter: brightness(0.92); }
   .compare-column:first-child { border-right: none; border-bottom: 1px solid #eee; }
 }
 
+/* ---- UPLOAD & PASTE ---- */
+.upload-section { padding: 14px 18px; border-bottom: 1px solid #2a2a44; }
+.upload-section h3 { font-size: 11px; text-transform: uppercase; color: #777;
+    letter-spacing: 1.5px; margin-bottom: 10px; }
+.drop-zone { border: 1.5px dashed #4a4a6e; border-radius: 8px; padding: 14px 10px;
+    text-align: center; cursor: pointer; background: #22223a; color: #b8bdd4;
+    font-size: 12px; transition: all 0.2s; display: block; }
+.drop-zone:hover, .drop-zone.dragover { border-color: #4a6cf7; background: #2a2d52; color: #fff; }
+.drop-zone .dz-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+.drop-zone .dz-hint { font-size: 10px; color: #7e84a3; margin-top: 3px; }
+.upload-actions { display: flex; gap: 6px; margin-top: 8px; }
+.upload-action-btn { flex: 1; padding: 6px 8px; border-radius: 6px; font-size: 11px;
+    border: 1px solid #39395a; background: #252540; color: #ccd; cursor: pointer;
+    font-weight: 500; transition: all 0.15s; }
+.upload-action-btn:hover { background: #323257; color: #fff; border-color: #556; }
+.upload-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.plate-card { background: #f8faff; border: 1px solid #cdd8f6; border-left: 4px solid #4a6cf7;
+    border-radius: 10px; margin-bottom: 18px; overflow: hidden; }
+.plate-card-header { display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+    background: #eef2ff; border-bottom: 1px solid #d9e2fb; }
+.plate-badge { font-size: 10px; padding: 3px 9px; background: #4a6cf7; color: #fff;
+    border-radius: 6px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.6px; }
+.plate-meta { font-size: 12px; color: #475569; padding: 8px 16px; border-bottom: 1px solid #e2e8f0; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 20, 40, 0.65);
+    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.modal-backdrop.open { display: flex; }
+.modal-card { background: #fff; border-radius: 12px; width: min(760px, 96vw); max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.modal-header { padding: 16px 20px; background: #1a1a2e; color: #fff; display: flex;
+    align-items: center; justify-content: space-between; }
+.modal-header h3 { font-size: 15px; }
+.modal-close { background: none; border: none; color: #bbb; font-size: 20px; cursor: pointer; }
+.modal-close:hover { color: #fff; }
+.modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.modal-body textarea { width: 100%; height: 280px; font-family: 'SF Mono','Fira Code',monospace;
+    font-size: 12px; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; resize: vertical; }
+.modal-footer { padding: 12px 20px; background: #f8fafc; border-top: 1px solid #e5e7eb;
+    display: flex; justify-content: flex-end; gap: 8px; }
+.btn-primary { background: #4a6cf7; color: #fff; border: none; border-radius: 6px;
+    padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn-primary:hover { background: #3a56d4; }
+.btn-secondary { background: #fff; color: #374151; border: 1px solid #d1d5db; border-radius: 6px;
+    padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn-secondary:hover { background: #f3f4f6; }
+
 /* Responsive */
 @media (max-width: 768px) {
   .app { flex-direction: column; }
@@ -250,7 +295,21 @@ mark.inline-highlight:hover { filter: brightness(0.92); }
   <aside class="sidebar">
     <div class="sidebar-header">
       <h1>⬡ SMD Viewer</h1>
-      <div class="ver">Semantic Markdown v0.0</div>
+      <div class="ver">Structured Markdown v0.2</div>
+    </div>
+
+    <div class="upload-section">
+      <h3>Upload / Convert</h3>
+      <label class="drop-zone" id="drop-zone" for="file-upload">
+        <span class="dz-icon">📤</span>
+        <strong>Upload .smd or .md</strong>
+        <div class="dz-hint">or drag &amp; drop a file here</div>
+      </label>
+      <input type="file" id="file-upload" accept=".smd,.md,.markdown,.txt" style="display:none;">
+      <div class="upload-actions">
+        <button class="upload-action-btn" id="btn-paste-open" type="button">📋 Paste</button>
+        <button class="upload-action-btn" id="btn-download-smd" type="button" disabled>⬇ Download .smd</button>
+      </div>
     </div>
 
     <div class="templates-section">
@@ -286,13 +345,36 @@ mark.inline-highlight:hover { filter: brightness(0.92); }
         <div class="view-toggle" id="view-toggle-group">
           <button class="view-toggle-btn active" data-view="smd" id="btn-view-smd">📄 SMD</button>
           <button class="view-toggle-btn" data-view="raw" id="btn-view-raw">📝 Raw</button>
+          <button class="view-toggle-btn" data-view="json" id="btn-view-json">🧩 JSON</button>
         </div>
       </div>
     </div>
     <div class="active-filters" id="active-filters"></div>
     <div id="blocks-container"></div>
     <pre id="raw-view" style="display:none;background:#1a1a2e;color:#ccc;padding:24px;border-radius:10px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-x:auto;font-family:'SF Mono','Fira Code',monospace;"></pre>
+    <pre id="json-view" style="display:none;background:#141b2d;color:#d6deeb;padding:24px;border-radius:10px;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-x:auto;font-family:'SF Mono','Fira Code',monospace;"></pre>
   </main>
+</div>
+
+<!-- Paste SMD / Markdown Modal -->
+<div class="modal-backdrop" id="paste-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Paste Structured Markdown (.smd) or Plain Markdown (.md)</h3>
+      <button class="modal-close" id="btn-paste-close" type="button">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:#555;">
+        If the text contains <code>@document</code>, <code>@block</code>, or <code>@plate</code> headers, it is parsed directly as SMD.
+        Otherwise, it is automatically converted from plain Markdown into addressable <code>@block</code> entities.
+      </div>
+      <textarea id="paste-textarea" placeholder="# My Note&#10;&#10;## Section 1&#10;Paste Markdown or SMD here..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="btn-paste-cancel" type="button">Cancel</button>
+      <button class="btn-primary" id="btn-paste-load" type="button">Load into Viewer</button>
+    </div>
+  </div>
 </div>
 
 <!-- ====== SMD PARSER (JS) ====== -->
@@ -482,7 +564,9 @@ function makeBlockRecord(header, headerText, bodyText) {
 function parseSMD(text) {
   text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const blocks = [];
+  const plates = [];
   let docHeader = null;
+  let preamble = '';
   let rest = text;
 
   const docMatch = /^@document\s*$/m.exec(text);
@@ -495,15 +579,21 @@ function parseSMD(text) {
     } else {
       rest = afterDoc;
     }
-    const nextBlock = /^@block\s*$/m.exec(rest);
-    if (nextBlock) rest = rest.slice(nextBlock.index);
-    else rest = '';
+    const nextEnt = /^@(?:block|plate)\s*$/m.exec(rest);
+    if (nextEnt) {
+      preamble = rest.slice(0, nextEnt.index).replace(/^\s*---\s*\n?/, '').trim();
+      rest = rest.slice(nextEnt.index);
+    } else {
+      preamble = rest.replace(/^\s*---\s*\n?/, '').trim();
+      rest = '';
+    }
   }
 
   while (rest.length) {
-    const blockMatch = /^@block\s*$/m.exec(rest);
-    if (!blockMatch) break;
-    const afterDirective = rest.slice(blockMatch.index + blockMatch[0].length);
+    const entMatch = /^@(block|plate)\s*$/m.exec(rest);
+    if (!entMatch) break;
+    const kind = entMatch[1];
+    const afterDirective = rest.slice(entMatch.index + entMatch[0].length);
     const extracted = extractJsonObject(afterDirective);
     if (!extracted) break;
     let header;
@@ -511,13 +601,43 @@ function parseSMD(text) {
     let afterJson = afterDirective.slice(extracted.end);
     const sepMatch = afterJson.match(/^\s*---\s*\n?/);
     if (sepMatch) afterJson = afterJson.slice(sepMatch[0].length);
-    const nextBlock = /^@block\s*$/m.exec(afterJson);
-    const bodyText = (nextBlock ? afterJson.slice(0, nextBlock.index) : afterJson).trim();
-    rest = nextBlock ? afterJson.slice(nextBlock.index) : '';
-    blocks.push(makeBlockRecord(header, extracted.raw, bodyText));
+    const nextEnt = /^@(?:block|plate)\s*$/m.exec(afterJson);
+    const bodyText = (nextEnt ? afterJson.slice(0, nextEnt.index) : afterJson).trim();
+    rest = nextEnt ? afterJson.slice(nextEnt.index) : '';
+    if (kind === 'plate') {
+      plates.push({
+        kind: 'plate',
+        plate_id: header.plate_id != null ? String(header.plate_id) : String(header._id || ''),
+        plate_type: header.plate_type || header.type || 'plate',
+        header,
+        raw_header: extracted.raw,
+        body_text: bodyText,
+      });
+    } else {
+      blocks.push(makeBlockRecord(header, extracted.raw, bodyText));
+    }
   }
 
-  return { docHeader, blocks };
+  return { docHeader, preamble, blocks, plates };
+}
+
+function renderPlate(plate) {
+  const metaParts = [];
+  if (plate.header.layout) metaParts.push(`layout: ${typeof plate.header.layout === 'string' ? plate.header.layout : JSON.stringify(plate.header.layout)}`);
+  if (Array.isArray(plate.header.source_blocks) && plate.header.source_blocks.length) {
+    metaParts.push(`sources: ${plate.header.source_blocks.join(', ')}`);
+  }
+  if (plate.header.query) metaParts.push(`query: ${JSON.stringify(plate.header.query)}`);
+  return `
+    <div class="plate-card">
+      <div class="plate-card-header">
+        <span class="plate-badge">PLATE · ${esc(plate.plate_type || 'view')}</span>
+        <span class="block-id">${esc(plate.plate_id || 'plate')}</span>
+        ${plate.header.title ? `<span class="speaker">${esc(plate.header.title)}</span>` : ''}
+      </div>
+      ${metaParts.length ? `<div class="plate-meta">${esc(metaParts.join(' · '))}</div>` : ''}
+      ${plate.body_text ? `<div class="body-text">${simpleMD(plate.body_text)}</div>` : ''}
+    </div>`;
 }
 
 // ---- Sentiment color ----
@@ -789,7 +909,9 @@ let currentView = 'smd';
 function renderAll(data, rawText) {
   currentData = data;
   if (rawText !== undefined) currentRawText = rawText;
-  const { docHeader, blocks } = data;
+  const { docHeader, blocks, plates = [] } = data;
+  const dlBtn = document.getElementById('btn-download-smd');
+  if (dlBtn) dlBtn.disabled = !currentRawText;
 
   // Show/hide toggle based on whether we have a loaded file vs template
   const toggleGroup = document.getElementById('view-toggle-group');
@@ -822,6 +944,7 @@ function renderAll(data, rawText) {
 
   const metaParts = [];
   if (blocks.length) metaParts.push(`${blocks.length} blocks`);
+  if (plates.length) metaParts.push(`${plates.length} plates`);
   if (docHeader && docHeader.document_type) metaParts.push(`document_type: ${docHeader.document_type}`);
   document.getElementById('doc-meta').textContent = metaParts.join(' · ');
 
@@ -851,11 +974,15 @@ function renderAll(data, rawText) {
     block._styleResult = run_styles(block, styles);
   }
 
-  // 5. Clear active filters & render blocks
+  // 5. Clear active filters & render blocks (+ plates)
   document.getElementById('active-filters').innerHTML = '';
   const container = document.getElementById('blocks-container');
-  container.innerHTML = blocks.map((b, i) => renderBlock(b, i)).join('');
+  const platesHtml = plates.length ? plates.map(p => renderPlate(p)).join('') : '';
+  container.innerHTML = blocks.map((b, i) => renderBlock(b, i)).join('') + platesHtml;
   initFilterChips();
+  if (currentView === 'json') {
+    document.getElementById('json-view').textContent = JSON.stringify(currentData, null, 2);
+  }
 }
 
 
@@ -1735,30 +1862,204 @@ function loadCompare() {
   });
 }
 
-// ---- View toggle (Raw / SMD) ----
+// ---- View toggle (SMD / Raw / JSON) ----
 function setView(view) {
   currentView = view;
   const blocksContainer = document.getElementById('blocks-container');
   const rawView = document.getElementById('raw-view');
+  const jsonView = document.getElementById('json-view');
   const btnSmd = document.getElementById('btn-view-smd');
   const btnRaw = document.getElementById('btn-view-raw');
+  const btnJson = document.getElementById('btn-view-json');
+
+  blocksContainer.style.display = 'none';
+  rawView.style.display = 'none';
+  jsonView.style.display = 'none';
+  btnSmd.classList.remove('active');
+  btnRaw.classList.remove('active');
+  btnJson.classList.remove('active');
 
   if (view === 'raw') {
-    blocksContainer.style.display = 'none';
     rawView.style.display = '';
     rawView.textContent = currentRawText;
-    btnSmd.classList.remove('active');
     btnRaw.classList.add('active');
+  } else if (view === 'json') {
+    jsonView.style.display = '';
+    jsonView.textContent = currentData ? JSON.stringify(currentData, null, 2) : '{}';
+    btnJson.classList.add('active');
   } else {
     blocksContainer.style.display = '';
-    rawView.style.display = 'none';
     btnSmd.classList.add('active');
-    btnRaw.classList.remove('active');
   }
 }
 
 document.getElementById('btn-view-smd').addEventListener('click', () => setView('smd'));
 document.getElementById('btn-view-raw').addEventListener('click', () => setView('raw'));
+document.getElementById('btn-view-json').addEventListener('click', () => setView('json'));
+
+// ---- Client-side Markdown -> SMD Converter ----
+function isSMDText(text) {
+  return /^@(?:document|block|plate)\b/m.test(text);
+}
+
+function slugifyId(value) {
+  return (value || 'doc').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'doc';
+}
+
+function markdownToSMD(text, sourceName = 'uploaded.md') {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const headingRe = /^(#{1,6})\s+(.+?)\s*$/;
+  const hrRe = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
+  const fenceRe = /^```/;
+
+  let docTitle = sourceName.replace(/\.(md|markdown|txt|smd)$/i, '') || 'Untitled Document';
+  let inFence = false;
+  for (const line of lines) {
+    if (fenceRe.test(line.trim())) { inFence = !inFence; continue; }
+    if (!inFence) {
+      const m = headingRe.exec(line);
+      if (m && m[1].length === 1) { docTitle = m[2].trim(); break; }
+    }
+  }
+
+  const sections = [];
+  let curHeading = null;
+  let curLines = [];
+  inFence = false;
+  const flush = () => {
+    const body = curLines.join('\n').trim();
+    if (curHeading !== null || body) sections.push({ heading: curHeading, body });
+  };
+
+  for (const line of lines) {
+    if (fenceRe.test(line.trim())) {
+      inFence = !inFence;
+      curLines.push(line);
+      continue;
+    }
+    if (!inFence) {
+      const hm = headingRe.exec(line);
+      if (hm && hm[1].length <= 2) {
+        flush();
+        curHeading = hm[2].trim();
+        curLines = [line];
+        continue;
+      }
+      if (hrRe.test(line)) {
+        flush();
+        curHeading = null;
+        curLines = [];
+        continue;
+      }
+    }
+    curLines.push(line);
+  }
+  flush();
+
+  const docId = slugifyId(sourceName);
+  const docHeader = {
+    document_type: 'markdown',
+    document_id: docId,
+    title: docTitle,
+    source: sourceName,
+    date: new Date().toISOString().slice(0, 10),
+  };
+
+  const parts = [`@document\n${JSON.stringify(docHeader, null, 2)}\n---\n${docTitle}`];
+  sections.forEach((sec, idx) => {
+    const num = idx + 1;
+    const header = {
+      _id: `b-${String(num).padStart(4, '0')}`,
+      section_type: sec.heading ? 'section' : 'content',
+      position: num,
+    };
+    if (sec.heading) header.title = sec.heading;
+    parts.push(`@block\n${JSON.stringify(header, null, 2)}\n---\n${sec.body}`);
+  });
+  return parts.join('\n\n') + '\n';
+}
+
+function loadTextContent(rawInput, sourceName = 'pasted.md') {
+  document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sidebar-compare-topics').style.display = 'none';
+  currentTemplate = null;
+
+  const isSMD = isSMDText(rawInput);
+  const smdText = isSMD ? rawInput : markdownToSMD(rawInput, sourceName);
+  const parsed = parseSMD(smdText);
+  if (!parsed.blocks.length && !parsed.plates.length) {
+    alert('Could not parse any @block or @plate entities from this input.');
+    return;
+  }
+  currentDownloadName = sourceName.replace(/\.(md|markdown|txt)$/i, '') + '.smd';
+  setView('smd');
+  renderAll(parsed, smdText);
+  if (!isSMD) {
+    const meta = document.getElementById('doc-meta');
+    meta.textContent = (meta.textContent ? meta.textContent + ' · ' : '') + 'converted from Markdown';
+  }
+}
+
+let currentDownloadName = 'document.smd';
+
+function handleUploadedFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => loadTextContent(String(reader.result || ''), file.name);
+  reader.readAsText(file);
+}
+
+const fileInput = document.getElementById('file-upload');
+const dropZone = document.getElementById('drop-zone');
+fileInput.addEventListener('change', e => {
+  handleUploadedFile(e.target.files[0]);
+  fileInput.value = '';
+});
+['dragenter', 'dragover'].forEach(evt => {
+  dropZone.addEventListener(evt, e => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+});
+['dragleave', 'drop'].forEach(evt => {
+  dropZone.addEventListener(evt, e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+  });
+});
+dropZone.addEventListener('drop', e => {
+  const file = e.dataTransfer && e.dataTransfer.files[0];
+  if (file) handleUploadedFile(file);
+});
+
+document.getElementById('btn-download-smd').addEventListener('click', () => {
+  if (!currentRawText) return;
+  const blob = new Blob([currentRawText], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = currentDownloadName || 'document.smd';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+const pasteModal = document.getElementById('paste-modal');
+const closePasteModal = () => pasteModal.classList.remove('open');
+document.getElementById('btn-paste-open').addEventListener('click', () => {
+  pasteModal.classList.add('open');
+  document.getElementById('paste-textarea').focus();
+});
+document.getElementById('btn-paste-close').addEventListener('click', closePasteModal);
+document.getElementById('btn-paste-cancel').addEventListener('click', closePasteModal);
+pasteModal.addEventListener('click', e => { if (e.target === pasteModal) closePasteModal(); });
+document.getElementById('btn-paste-load').addEventListener('click', () => {
+  const text = document.getElementById('paste-textarea').value;
+  if (!text.trim()) return;
+  closePasteModal();
+  loadTextContent(text, 'pasted.md');
+});
 
 // ---- Init ----
 document.addEventListener('DOMContentLoaded', () => {

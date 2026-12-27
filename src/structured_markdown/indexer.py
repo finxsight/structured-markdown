@@ -26,7 +26,7 @@ Usage
 -----
 ::
 
-    from semantic_markdown.indexer import SMDIndexer
+    from structured_markdown.indexer import SMDIndexer
 
     idx = SMDIndexer("chunks.db")
     idx.index_file("examples/AAPL_profile_with_chart.smd")
