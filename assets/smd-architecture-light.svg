@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 270" width="1120" height="270" role="img" aria-label="Structured Markdown architecture diagram: Inputs to SMD artifact to Viewers, Indexes, and Agents">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 330" width="1120" height="330" role="img" aria-label="Structured Markdown architecture diagram: Note-taking, Transcripts, Document RAG, and Sidecars into a single SMD artifact consumed by Viewers, Indexes, and Agents">
   <defs>
     <marker id="arrow-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1 L 8.5 5 L 1 9 z" fill="#4a6cf7"/>
@@ -9,42 +9,48 @@
     </linearGradient>
   </defs>
 
-  <rect x="1.5" y="1.5" width="1117" height="267" rx="16" fill="#f8faff" stroke="#d9deea" stroke-width="1.5"/>
+  <rect x="1.5" y="1.5" width="1117" height="327" rx="16" fill="#f8faff" stroke="#d9deea" stroke-width="1.5"/>
 
   <!-- Column headers -->
-  <text x="155" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1.8">INPUTS &amp; WRITERS</text>
+  <text x="163" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1.8">INPUTS &amp; WRITERS</text>
   <text x="560" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#3550d4" letter-spacing="1.8">SINGLE PORTABLE ARTIFACT</text>
-  <text x="965" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1.8">CONSUMERS &amp; APPS</text>
+  <text x="957" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1.8">CONSUMERS &amp; APPS</text>
 
-  <!-- Left column cards -->
-  <g transform="translate(36, 54)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
-    <rect x="0" y="0" width="238" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
-    <circle cx="22" cy="26" r="5" fill="#4a6cf7"/>
-    <text x="38" y="23" font-size="13.5" font-weight="700" fill="#0f172a">Plain Markdown (.md)</text>
-    <text x="38" y="40" font-size="11.5" fill="#64748b">Split by headings &amp; --- rules</text>
+  <!-- Left column: 4 real SMD roles -->
+  <g transform="translate(34, 52)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="0" y="0" width="258" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
+    <circle cx="21" cy="26" r="5" fill="#7c3aed"/>
+    <text x="36" y="23" font-size="13" font-weight="700" fill="#0f172a">Primary Note-Taking</text>
+    <text x="36" y="40" font-size="11.5" fill="#64748b">Agents &amp; humans</text>
 
-    <rect x="0" y="64" width="238" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
-    <circle cx="22" cy="90" r="5" fill="#d97706"/>
-    <text x="38" y="87" font-size="13.5" font-weight="700" fill="#0f172a">PDFs &amp; Transcripts</text>
-    <text x="38" y="104" font-size="11.5" fill="#64748b">Page-by-page &amp; Q&amp;A blocks</text>
+    <rect x="0" y="64" width="258" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
+    <circle cx="21" cy="90" r="5" fill="#4a6cf7"/>
+    <text x="36" y="87" font-size="13" font-weight="700" fill="#0f172a">Primary Document Format</text>
+    <text x="36" y="104" font-size="11.5" fill="#64748b">Transcripts</text>
 
-    <rect x="0" y="128" width="238" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
-    <circle cx="22" cy="154" r="5" fill="#7c3aed"/>
-    <text x="38" y="151" font-size="13.5" font-weight="700" fill="#0f172a">Agent &amp; Human Notes</text>
-    <text x="38" y="168" font-size="11.5" fill="#64748b">Write-time headers &amp; marks</text>
+    <rect x="0" y="128" width="258" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
+    <circle cx="21" cy="154" r="5" fill="#d97706"/>
+    <text x="36" y="151" font-size="13" font-weight="700" fill="#0f172a">Document RAG Intermediary</text>
+    <text x="36" y="168" font-size="11.5" fill="#64748b">Financial reports, PDFs, HTMLs</text>
+
+    <rect x="0" y="192" width="258" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
+    <circle cx="21" cy="218" r="5" fill="#059669"/>
+    <text x="36" y="215" font-size="13" font-weight="700" fill="#0f172a">Sidecars</text>
+    <text x="36" y="232" font-size="11.5" fill="#64748b">Annotations for other formats</text>
   </g>
 
   <!-- Arrows left -> center -->
   <g stroke="#4a6cf7" stroke-width="1.8" fill="none" stroke-opacity="0.85">
-    <path d="M 278 80 C 330 80, 330 144, 384 144" marker-end="url(#arrow-l)"/>
-    <path d="M 278 144 L 384 144" marker-end="url(#arrow-l)"/>
-    <path d="M 278 208 C 330 208, 330 144, 384 144" marker-end="url(#arrow-l)"/>
+    <path d="M 296 78 C 342 78, 342 174, 384 174" marker-end="url(#arrow-l)"/>
+    <path d="M 296 142 C 334 142, 342 174, 384 174" marker-end="url(#arrow-l)"/>
+    <path d="M 296 206 C 334 206, 342 174, 384 174" marker-end="url(#arrow-l)"/>
+    <path d="M 296 270 C 342 270, 342 174, 384 174" marker-end="url(#arrow-l)"/>
   </g>
-  <rect x="290" y="116" width="84" height="20" rx="5" fill="#f8faff" stroke="#c7d2fe" stroke-width="1"/>
-  <text x="332" y="130" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10" font-weight="700" fill="#3550d4">smd convert</text>
+  <rect x="303" y="164" width="66" height="20" rx="5" fill="#f8faff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="336" y="178" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10" font-weight="700" fill="#3550d4">.smd</text>
 
   <!-- Center artifact card -->
-  <g transform="translate(390, 52)">
+  <g transform="translate(390, 82)">
     <rect x="0" y="0" width="340" height="184" rx="14" fill="url(#center-grad-l)" stroke="#4a6cf7" stroke-width="1.75"/>
     <text x="170" y="29" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" font-weight="700" fill="#14182d">document.smd</text>
 
@@ -64,28 +70,28 @@
 
   <!-- Arrows center -> right -->
   <g stroke="#4a6cf7" stroke-width="1.8" fill="none" stroke-opacity="0.85">
-    <path d="M 734 144 C 788 144, 788 80, 840 80" marker-end="url(#arrow-l)"/>
-    <path d="M 734 144 L 840 144" marker-end="url(#arrow-l)"/>
-    <path d="M 734 144 C 788 144, 788 208, 840 208" marker-end="url(#arrow-l)"/>
+    <path d="M 734 174 C 782 174, 782 110, 822 110" marker-end="url(#arrow-l)"/>
+    <path d="M 734 174 L 822 174" marker-end="url(#arrow-l)"/>
+    <path d="M 734 174 C 782 174, 782 238, 822 238" marker-end="url(#arrow-l)"/>
   </g>
-  <rect x="746" y="116" width="84" height="20" rx="5" fill="#f8faff" stroke="#c7d2fe" stroke-width="1"/>
-  <text x="788" y="130" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10" font-weight="700" fill="#3550d4">parse_smd</text>
+  <rect x="742" y="164" width="76" height="20" rx="5" fill="#f8faff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="780" y="178" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10" font-weight="700" fill="#3550d4">parse_smd</text>
 
   <!-- Right column cards -->
-  <g transform="translate(846, 54)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
-    <rect x="0" y="0" width="238" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
-    <circle cx="22" cy="26" r="5" fill="#059669"/>
-    <text x="38" y="23" font-size="13.5" font-weight="700" fill="#0f172a">Browser / Local Viewer</text>
-    <text x="38" y="40" font-size="11.5" fill="#64748b">Cards, filters, compare, JSON</text>
+  <g transform="translate(828, 84)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="0" y="0" width="258" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
+    <circle cx="21" cy="26" r="5" fill="#059669"/>
+    <text x="36" y="23" font-size="13" font-weight="700" fill="#0f172a">Browser / Local Viewer</text>
+    <text x="36" y="40" font-size="11.5" fill="#64748b">Cards, filters, compare, JSON</text>
 
-    <rect x="0" y="64" width="238" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
-    <circle cx="22" cy="90" r="5" fill="#d97706"/>
-    <text x="38" y="87" font-size="13.5" font-weight="700" fill="#0f172a">SQLite + FTS5 Index</text>
-    <text x="38" y="104" font-size="11.5" fill="#64748b">Zero-ETL search &amp; facets</text>
+    <rect x="0" y="64" width="258" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
+    <circle cx="21" cy="90" r="5" fill="#d97706"/>
+    <text x="36" y="87" font-size="13" font-weight="700" fill="#0f172a">SQLite + FTS5 Index</text>
+    <text x="36" y="104" font-size="11.5" fill="#64748b">Zero-ETL search &amp; facets</text>
 
-    <rect x="0" y="128" width="238" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
-    <circle cx="22" cy="154" r="5" fill="#4a6cf7"/>
-    <text x="38" y="151" font-size="13.5" font-weight="700" fill="#0f172a">Agent Harness (MCP)</text>
-    <text x="38" y="168" font-size="11.5" fill="#64748b">Read, enrich, patch one block</text>
+    <rect x="0" y="128" width="258" height="52" rx="10" fill="#ffffff" stroke="#d4d9e8" stroke-width="1"/>
+    <circle cx="21" cy="154" r="5" fill="#4a6cf7"/>
+    <text x="36" y="151" font-size="13" font-weight="700" fill="#0f172a">Agent Harness (MCP)</text>
+    <text x="36" y="168" font-size="11.5" fill="#64748b">Read, enrich, patch one block</text>
   </g>
 </svg>

@@ -8,11 +8,11 @@
 > Note: Previously called "Semantic Markdown". The `.smd` extension and `smd` CLI are unchanged.
 
 This file is a self-contained guide for AI agents that want to:
-1. Read, write, and maintain better structured notes in `.smd`.
-2. Build a conformant parser in any language.
-3. Build a local browser, desktop, or terminal viewer for `.smd` files.
-4. Build converters from Markdown, PDF, transcripts, HTML, logs, or APIs into `.smd`.
-5. Build search indexes, RAG pipelines, or MCP agent harnesses on top of `.smd`.
+1. Read, write, and maintain better structured notes in `.smd` (primary note-taking format for agents & humans).
+2. Store and navigate primary structured documents such as transcripts.
+3. Convert financial reports, PDFs, and HTMLs into `.smd` as a clean intermediary format for document RAG.
+4. Attach sidecar `.annotations.smd` files to other document formats.
+5. Build conformant parsers, local viewers, search indexes, or MCP agent harnesses on top of `.smd`.
 
 ---
 

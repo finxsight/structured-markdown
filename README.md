@@ -51,9 +51,18 @@ Plain Markdown is great for writing once — then every downstream tool has to g
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/smd-architecture-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/smd-architecture-light.svg">
-    <img alt="SMD Architecture: Markdown, PDF, and Agent Notes convert into a single .smd artifact consumed by Browser Viewers, SQLite + FTS5 Indexes, and Agent/MCP Harnesses" src="assets/smd-architecture-light.svg" width="100%">
+    <img alt="SMD Architecture: Primary Note-Taking (agents, humans), Primary Document Format (transcripts), Document RAG Intermediary (financial reports, PDFs, HTMLs), and Sidecars (annotations for other formats) flowing through .smd into Browser Viewers, SQLite + FTS5 Indexes, and Agent/MCP Harnesses" src="assets/smd-architecture-light.svg" width="100%">
   </picture>
 </p>
+
+### Where We Use SMD
+
+| Role | Use Cases |
+|---|---|
+| **Primary note-taking format** | Agents and humans writing durable, block-addressable research logs, observations, and working notes |
+| **Primary document format** | Transcripts (speaker turns, prepared remarks, Q&A threads, sentiment & topic tags) |
+| **Document RAG (intermediary format)** | Financial reports, PDFs, and HTMLs converted into clean, indexed `@block` chunks |
+| **Sidecars** | `.annotations.smd` files carrying highlights, comments, and sentiment for immutable PDFs, HTMLs, or other formats |
 
 ---
 
@@ -64,7 +73,6 @@ Try Structured Markdown directly in your browser — zero install, client-side p
 ### 👉 [Open the Live SMD Viewer → finxsight.github.io/structured-markdown](https://finxsight.github.io/structured-markdown/)
 
 - **Upload or drag & drop** any `.smd`, `.md`, `.markdown`, or `.txt` file
-- **Paste raw text** — auto-detects `.smd` or converts plain Markdown into `@block` entities
 - **Switch views** between rendered **SMD** cards, **Raw** source, and parsed **JSON**
 - **Inspect rich artifacts** — inline `===` highlights, sentiment indicators, `#hashtags`, fenced typed segments, and `@plate` cards
 - **Compare side-by-side** — explore bundled Q1 vs Q2 earnings transcripts (`Agilent_Transcript_1Q_2026.smd`, `Agilent_Transcript_2Q_2026.smd`) and widget-embedded profiles (`AAPL_profile_with_chart.smd`)
