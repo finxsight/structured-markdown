@@ -173,15 +173,15 @@ show_notes_table: true
 | tariffs | **Tariff Exposure** | p.34 | 19% of COGS | deteriorating |
 | restructuring | **Restructuring Cash** | p.89 | $22M remaining | watch |
 
-:::note id=recurring role=driver label="Recurring Mix"
+:::note id=recurring label="Recurring Mix"
 Structural shift toward multi-year service and software agreements (avg. duration 3.2 years). [ann-001]
 :::
 
-:::note id=tariffs role=watch label="Tariff Exposure"
+:::note id=tariffs label="Tariff Exposure"
 New quantified disclosure not present in the FY25 10-K; fixed-price contracts delay full pass-through by 2+ quarters. [ann-002]
 :::
 
-:::note id=restructuring role=watch label="Restructuring Cash"
+:::note id=restructuring label="Restructuring Cash"
 Confirm H1 FY27 free cash flow model reflects the remaining $22M cash payout before crediting $44M run-rate savings. [ann-004]
 :::
 :::

@@ -162,15 +162,15 @@ show_notes_table: true
 | china | **China Hardware Orders** | Watching | Flat / -5% / +8% | neutral |
 | tariffs | **Tariff Pass-Through Lag** | Open | 2Q fixed-price lag | deteriorating |
 
-:::note id=margins role=driver label="Gross Margin Bridge"
+:::note id=margins label="Gross Margin Bridge"
 Two consecutive quarters of expansion confirmed across prepared remarks; re-check FX bridge before raising FY27 target. [note-001]
 :::
 
-:::note id=china role=watch label="China Hardware Orders"
+:::note id=china label="China Hardware Orders"
 Sensitivity table pending to test whether recurring services fund R&D even if China hardware remains flat. [note-002]
 :::
 
-:::note id=tariffs role=watch label="Tariff Pass-Through Lag"
+:::note id=tariffs label="Tariff Pass-Through Lag"
 Cross-referenced against FY26 10-K sidecar (`ann-002`); 19% of direct component costs are tariff-exposed. [note-003]
 :::
 :::

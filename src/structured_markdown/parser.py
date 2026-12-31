@@ -383,3 +383,220 @@ def tag_co_occurrence(doc: SimpleNamespace) -> dict:
                 if t1 != t2:
                     matrix[t1][t2] = matrix[t1].get(t2, 0) + 1
     return matrix
+
+
+# ---------------------------------------------------------------------------
+# Inline :::figure plate parser & validator (FIRE-aligned)
+# ---------------------------------------------------------------------------
+
+FIGURE_KINDS = ("line_bar", "stacked", "pie", "treemap", "bridge", "timeline", "table", "heatmap")
+NOTE_ROLES = ("driver", "watch", "context")
+TABLE_META_COLS = ("id", "indent", "level", "row_type", "row_sentiment", "parent_id")
+
+_RE_FIG_ATTR = re.compile(r"""([A-Za-z_][\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|(\S+))""")
+_RE_SEP_CELL = re.compile(r"^:?-{3,}:?$")
+
+
+def _parse_fig_attrs(raw: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for m in _RE_FIG_ATTR.finditer(raw or ""):
+        out[m.group(1)] = m.group(2) if m.group(2) is not None else (m.group(3) if m.group(3) is not None else (m.group(4) or ""))
+    return out
+
+
+def _norm_fig_col(raw: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", str(raw or "").strip().lower()).strip("_")
+
+
+def _fig_col_matches(headers: list[str], target_col: str) -> bool:
+    t = str(target_col or "").strip().lower()
+    if not t:
+        return False
+    nt = _norm_fig_col(t)
+    for h in headers:
+        hl = str(h or "").strip().lower()
+        if t == hl or (nt and nt == _norm_fig_col(hl)):
+            return True
+    return False
+
+
+def _split_note_hook(raw: str) -> tuple[str, Optional[str]]:
+    hook = str(raw or "").strip()
+    if "@" in hook:
+        r, c = hook.split("@", 1)
+        return r.strip(), (c.strip() or None)
+    return hook, None
+
+
+def parse_figure(raw: str) -> SimpleNamespace:
+    """Parse an inline ``:::figure ... :::`` plate into structured metadata, table, and notes."""
+    src = str(raw or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    lines = src.split("\n")
+    if not lines or not lines[0].strip().startswith(":::figure"):
+        raise ParseError("Expected :::figure opening line")
+
+    open_attrs = _parse_fig_attrs(lines[0].strip()[len(":::figure"):].strip())
+    fig_id = open_attrs.get("id", "").strip()
+    kind = open_attrs.get("kind", "").strip() or "line_bar"
+
+    body = lines[1:-1] if len(lines) > 1 and lines[-1].strip() == ":::" else lines[1:]
+    meta: dict[str, str] = {}
+    chart: dict[str, Any] = {}
+    series_col_label = ""
+    table_lines: list[str] = []
+    notes: list[SimpleNamespace] = []
+
+    i = 0
+    while i < len(body):
+        tr = body[i].strip()
+        if tr.startswith(":::chart"):
+            i += 1
+            while i < len(body) and body[i].strip() != ":::":
+                kv = re.match(r"^\s*([A-Za-z_][\w-]*)\s*:\s*(.+?)\s*$", body[i])
+                if kv:
+                    val = kv.group(2).strip()
+                    if val == "true":
+                        chart[kv.group(1)] = True
+                    elif val == "false":
+                        chart[kv.group(1)] = False
+                    else:
+                        chart[kv.group(1)] = val
+                i += 1
+            i += 1
+            continue
+        if tr.startswith(":::series_column_display_label"):
+            rest = tr[len(":::series_column_display_label"):].strip()
+            if rest:
+                series_col_label = rest
+            i += 1
+            while i < len(body) and body[i].strip() != ":::":
+                if not series_col_label and body[i].strip():
+                    series_col_label = body[i].strip()
+                i += 1
+            i += 1
+            continue
+        if tr.startswith(":::note"):
+            n_attrs = _parse_fig_attrs(tr[len(":::note"):].strip())
+            id_row, id_col = _split_note_hook(n_attrs.get("id", ""))
+            tgt_row, tgt_col = _split_note_hook(n_attrs.get("target", ""))
+            row_id = tgt_row or id_row
+            col_key = id_col or tgt_col or (n_attrs.get("col", "").strip() or None)
+            scope = "cell" if (row_id and col_key) else ("col" if col_key else "row")
+            sent_raw = n_attrs.get("sentiment", "").strip()
+            sentiment: Optional[float] = None
+            if sent_raw:
+                try:
+                    sentiment = float(sent_raw)
+                except ValueError:
+                    sentiment = None
+            note_body: list[str] = []
+            i += 1
+            while i < len(body) and body[i].strip() != ":::":
+                note_body.append(body[i])
+                i += 1
+            i += 1
+            notes.append(
+                SimpleNamespace(
+                    scope=scope,
+                    target=row_id,
+                    col=col_key,
+                    label=n_attrs.get("label", "").strip(),
+                    role=n_attrs.get("role", "").strip() or "context",
+                    sentiment=sentiment,
+                    raw_sentiment=sent_raw,
+                    body="\n".join(note_body).strip(),
+                )
+            )
+            continue
+        if tr.startswith("|"):
+            table_lines.append(body[i])
+            i += 1
+            continue
+        m_meta = re.match(
+            r"^(title|unit|caption|source|href|source_url|stack|stack_mode|series_column_display_label)\s*:\s*(.+)$",
+            tr,
+            re.IGNORECASE,
+        )
+        if m_meta and not table_lines and not notes:
+            meta[m_meta.group(1).lower()] = m_meta.group(2).strip()
+        i += 1
+
+    headers: list[str] = []
+    display_headers: list[str] = []
+    rows: list[dict[str, str]] = []
+    if table_lines:
+        raw_rows: list[list[str]] = []
+        for line in table_lines:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if cells and all(_RE_SEP_CELL.match(c.replace(" ", "")) for c in cells):
+                continue
+            raw_rows.append(cells)
+        if raw_rows:
+            display_headers = raw_rows[0]
+            headers = [h.strip().lower() for h in display_headers]
+            for cells in raw_rows[1:]:
+                padded = list(cells) + [""] * max(0, len(headers) - len(cells))
+                rows.append({headers[j]: padded[j] for j in range(len(headers))})
+
+    return SimpleNamespace(
+        id=fig_id,
+        kind=kind,
+        meta=meta,
+        chart=chart,
+        series_column_display_label=series_col_label or meta.get("series_column_display_label", ""),
+        headers=headers,
+        display_headers=display_headers,
+        rows=rows,
+        notes=notes,
+        closed=len(lines) > 1 and lines[-1].strip() == ":::",
+    )
+
+
+def validate_figure(raw: str) -> dict[str, Any]:
+    """Validate an inline ``:::figure ... :::`` plate against the v0.2 FIRE-aligned spec."""
+    errors: list[str] = []
+    try:
+        fig = parse_figure(raw)
+    except ParseError as e:
+        return {"ok": False, "errors": [str(e)]}
+
+    if not fig.id:
+        errors.append(":::figure requires id=")
+    if fig.kind not in FIGURE_KINDS:
+        errors.append(f"Unknown figure kind: {fig.kind}")
+    if not fig.closed:
+        errors.append("Figure fence is not closed with :::")
+    if not fig.headers:
+        errors.append("Figure is missing a markdown table")
+    elif fig.kind != "table" and "id" not in fig.headers:
+        errors.append("Figure table must include an id column (optional only for kind=table)")
+    elif not fig.rows:
+        errors.append("Figure table has no data rows")
+    if fig.kind == "timeline" and "date" not in fig.headers:
+        errors.append("timeline figures require a date column")
+
+    row_ids = [r.get("id", "").strip() for r in fig.rows if r.get("id", "").strip()]
+    for note in fig.notes:
+        if not note.target and not note.col:
+            errors.append(":::note requires id=<row>, id=<row>@<col>, or id=@<col>")
+        elif note.target and row_ids and note.target not in row_ids:
+            errors.append(f"Note target {note.target!r} does not match any table row id")
+        if note.col and fig.headers and not _fig_col_matches(fig.headers, note.col):
+            errors.append(f"Note column @{note.col} does not match any table column header")
+        if note.raw_sentiment:
+            if note.sentiment is None or not (-1.0 <= note.sentiment <= 1.0):
+                errors.append(f"Invalid note sentiment {note.raw_sentiment!r}; expected float in [-1.0, 1.0]")
+        if note.role and note.role not in NOTE_ROLES:
+            errors.append(f"Unknown note role {note.role!r}")
+
+    if errors:
+        return {"ok": False, "errors": errors}
+    return {
+        "ok": True,
+        "figure": {
+            "id": fig.id,
+            "kind": fig.kind,
+            "row_ids": row_ids,
+            "note_count": len(fig.notes),
+        },
+    }

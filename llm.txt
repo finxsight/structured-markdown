@@ -52,7 +52,7 @@ Verify Q4 regional mix breakdown against 10-Q filing.
 
 :::figure id=fig-headline-snapshot kind=table
 title: GS.US — Q3 FY2026 Snapshot
-caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Click numbered row markers for commentary.
+caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Record Equities financing offset sequential normalization.
 source: Financial facts ledger, company release, earnings reaction tape
 
 :::chart
@@ -61,17 +61,21 @@ show_notes: true
 show_notes_table: true
 :::
 
-| id | Metric | Actual | YoY | QoQ | Signal |
-|---|---|---:|---:|---:|---|
-| revenue | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
-| reaction | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | +0.2% 5D ex · 2.38x vol |
+| id | indent | row_type | row_sentiment | Metric | Actual | YoY | QoQ | Signal |
+|---|---:|---|---:|---|---:|---:|---:|---|
+| revenue | 0 | item | 0.45 | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
+| reaction | 0 | item | -0.15 | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | +0.2% 5D ex · 2.38x vol |
 
-:::note id=revenue role=driver label="Revenue"
-YoY growth is Equities-financing and incentive-fee driven; the -8.2% QoQ step-down from a record 2Q26 base is the key Q4 run-rate signal. [S1] [S3] [S4] [S15]
+:::note id=@QoQ sentiment=-0.20 label="Sequential Run-Rate"
+Q3 stepped down sequentially from a record Q2 trading base; QoQ deltas isolate Q4 run-rate durability. #fin.revenue [S1]
 :::
 
-:::note id=reaction role=watch label="Tape Reaction"
-Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions. [S2]
+:::note id=revenue@YoY sentiment=0.70 label="Revenue YoY"
+YoY growth (+23.0%) was driven by Equities financing and incentive fees. #fin.revenue #seg.global_banking_and_markets.equities [S1] [S3] [S4]
+:::
+
+:::note id=reaction sentiment=-0.15 label="Tape Reaction"
+Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions. #kpi.stock_reaction [S2]
 :::
 :::
 ````
@@ -99,8 +103,15 @@ Parsers MUST accept canonical v0.2 keys and SHOULD accept legacy aliases for com
   - Metadata lines right after opening line: `title:`, `unit:`, `caption:`, `source:`, `href:`, `source_url:`, `stack:`, `stack_mode:`, `series_column_display_label:`.
   - Optional nested `:::chart` … `:::` block (`show_table`, `show_notes`, `show_notes_table`, `period`, `periods`, `stack`, `heatmap_scale`).
   - Optional nested `:::series_column_display_label <text>` … `:::` block.
-  - Reserved styling table columns (hidden from chart tables): `series_type`, `color`, `width`, `stroke_width`, `stroke_dash`, `opacity`, `point_size`, `bar_width`, `stack_order`, `hidden`, `fill`, `stroke`, `dash`.
-  - Nested `:::note id=<row-id>[@period] role=<driver|watch|context> label="Display Label"` … `:::` commentary blocks (`target=` accepted as alias for `id=`).
+  - **Hidden table metadata columns** (hidden across ALL plate kinds including `kind=table`): `id`, `indent`, `level`, `row_type` (`group|item|subtotal|total`), `row_sentiment` (`-1.0`..`1.0`), `parent_id`. Use `indent` (`0`–`4`) and `row_type=group` to preserve parent/child hierarchy for segment/product/geography breakdowns.
+  - **Reserved chart styling columns** (hidden from chart tables on non-`table` kinds): `series_type`, `color`, `width`, `stroke_width`, `stroke_dash`, `opacity`, `point_size`, `bar_width`, `stack_order`, `hidden`, `fill`, `stroke`, `dash`.
+  - **Nested `:::note` commentary blocks:**
+    - Row note: `:::note id=<row-id> [sentiment=<float>] [label="Display Label"] [role=driver|watch|context]`
+    - Cell note: `:::note id=<row-id>@<col> [sentiment=<float>] [label="Display Label"]`
+    - Column note: `:::note id=@<col> [sentiment=<float>] [label="Display Label"]`
+    - `<col>` matches table headers case-insensitively or by normalized `snake_case` slug (`@QoQ`, `@net_margin`).
+    - `sentiment` (`-1.0` to `+1.0`) tints rows, columns, and cells (`>= +0.15` positive green, `<= -0.15` negative red, else neutral; cell sentiment overrides column/row sentiment).
+  - **No `Sources` column in tables:** Place clickable `[S#]` citation links and canonical cross-link hashtags (`#fin.<metric>`, `#seg.<segment>[.<sub_segment>]`, `#kpi.<metric>`) inside table `:::note` entries (`show_notes_table: true`) rather than burning a table column.
 - Inline annotations (inside block body):
   `=== {"comment":"...","sentiment_score":0.6} exact source phrase ===`
   - JSON object between `===` delimiters; `sentiment_score` typically `-1.0` to `1.0`.
@@ -181,9 +192,10 @@ When building your own local viewer (single-file HTML, React/Vite/Next, Electron
 4. **Inline `:::figure` plate rendering:**
    - Scan with nesting depth so `:::chart` and `:::note` close inside the outer `:::figure` container.
    - Render `kind` badge, `id`, `title`, `caption`, and `source` footer.
-   - Hide the table's `id` column and attach clickable numbered row markers (`1`, `2`, ...) matching each row's `id` to its `:::note id=<row-id>` commentary card.
+   - Hide table metadata columns (`id`, `indent`, `level`, `row_type`, `row_sentiment`, `parent_id`) across all plate kinds; render `row_type=group` full-width section headers, `indent` levels (`0`–`4`), and `row_type=subtotal|total` emphasis.
+   - Attach clickable numbered markers for row notes (`id=<row>`), cell notes (`id=<row>@<col>`), and column notes (`id=@<col>`), applying sentiment tinting (`sentiment` in `[-1.0, 1.0]`, cell > column/row precedence) and showing `label` + sentiment badge in hover tooltips and the notes list.
    - Respect `:::chart` display flags (`show_table`, `show_notes`, `show_notes_table`).
-   - Style `Signal` pills (`improving`, `deteriorating`, `watch`, `neutral`) and `:::note` role badges (`driver`, `watch`, `risk`).
+   - Style `Signal` pills (`improving`, `deteriorating`, `watch`, `neutral`) and inline `#fin.*` / `#seg.*` / `#kpi.*` cross-link hashtag chips.
    - Render Markdown citation links `[S1](uri "title")` as clickable citation pills with hover tooltips — supporting `https://`, `#block-<id>`, and custom schemes (`lance://`, `fire-cloud://`) while blocking `javascript:`, `vbscript:`, and `data:`.
 5. **Navigation & filtering:**
    - Filter chips by `tags`, `section_type`, and sentiment polarity.

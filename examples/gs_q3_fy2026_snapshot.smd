@@ -1,7 +1,7 @@
 @document
 {
     "document_type": "financial_report",
-    "title": "GS.US — Q3 FY2026 Snapshot (Figure Plate Example)",
+    "title": "GS.US — Q3 FY2026 Snapshot & Hierarchical Segment Breakdown",
     "ticker": "GS.US",
     "date": "2026-10-13",
     "calendar_period": "Q3 2026",
@@ -11,11 +11,12 @@
         { "key": "tags", "label": "Topic" }
     ],
     "styles": [
-        { "match": { "key": "section_type", "value": "plate_snapshot" }, "text": "Snapshot Plate", "background_color": "#eef2ff", "border_color": "#4a6cf7" }
+        { "match": { "key": "section_type", "value": "plate_snapshot" }, "text": "Snapshot Plate", "background_color": "#eef2ff", "border_color": "#4a6cf7" },
+        { "match": { "key": "section_type", "value": "segment_breakdown" }, "text": "Segment Hierarchy", "background_color": "#ecfdf5", "border_color": "#059669" }
     ]
 }
 ---
-GS.US — Q3 FY2026 Snapshot · Demonstrating inline :::figure plates with :::chart options and row-linked :::note commentary
+GS.US — Q3 FY2026 Snapshot · Hierarchical tables (`indent`, `row_type`, `row_sentiment`), row/cell/column sentiment `:::note`s, clickable citations, and `#fin.*` / `#seg.*` / `#kpi.*` cross-link hashtags
 
 @block
 {
@@ -26,10 +27,14 @@ GS.US — Q3 FY2026 Snapshot · Demonstrating inline :::figure plates with :::ch
     "sentiment": 0.35
 }
 ---
+## Record Equities Financing Offsets Sequential Step-Down
+
+> **Verdict:** BEAT AND MAINTAIN · **Sentiment:** `+0.35`
+
 :::figure id=fig-headline-snapshot kind=table
-title: GS.US — Q3 FY2026 Snapshot
-caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Click numbered row markers for commentary.
-source: Financial facts ledger, company release, earnings reaction tape
+title: GS.US — Q3 FY2026 Headline Performance
+caption: Strong YoY operating leverage offset by sequential trading normalization and 50 bps CET1 deployment.
+source: Financial facts ledger, Q3 FY2026 earnings release, earnings reaction tape
 
 :::chart
 show_table: true
@@ -37,32 +42,83 @@ show_notes: true
 show_notes_table: true
 :::
 
-| id | Metric | Actual | YoY | QoQ | Signal |
-|---|---|---:|---:|---:|---|
-| revenue | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
-| net-income | **Net Income** | $5.29B | +29.2% | -20.1% | improving |
-| diluted-eps | **Diluted EPS** | $17.01 | +38.9% | -18.9% | improving |
-| net-margin | **Net Margin** | 28.34% | +135 bps | -425 bps | improving |
-| standardized-cet1-rati | **Standardized CET1 Ratio** | 12.4% | Not disclosed in snapshot | -50 bps | deteriorating |
-| reaction | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | +0.2% 5D ex · 2.38x vol |
+| id | indent | row_type | row_sentiment | Metric | Actual | YoY | QoQ | Signal |
+|---|---:|---|---:|---|---:|---:|---:|---|
+| revenue | 0 | item | 0.45 | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
+| net-income | 0 | item | 0.25 | **Net Income** | $5.29B | +29.2% | -20.1% | improving |
+| diluted-eps | 0 | item | 0.35 | **Diluted EPS** | $17.01 | +38.9% | -18.9% | improving |
+| net-margin | 0 | item | 0.20 | **Net Margin** | 28.34% | +135 bps | -425 bps | improving |
+| standardized-cet1-rati | 0 | item | -0.45 | **Standardized CET1 Ratio** | 12.4% | — | -50 bps | deteriorating |
+| reaction | 0 | item | -0.15 | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | watch |
 
-:::note id=revenue role=driver label="Revenue"
-YoY growth is Equities-financing and incentive-fee driven; the -8.2% QoQ step-down from a record 2Q26 base is the key Q4 run-rate signal. [S1](lance://financial_facts/GS.US/2026-09-30 "Financial Facts (Lance) · 2026-09-30 — Financial Facts Ledger — GS.US (period 2026-09-30)") [S3](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F0%2F0&q=Third%20Quarter%202026%20Earnings%20Results%20Media%20Relations%3A%20Tony%20Fratto%20212-902-5400%20Investor%20Relations%3A "Company Document · 2026-10-13 — earnings_release (press_release) — highlights [2026-09-30]") [S4](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F7%2F1&q=Table%20Context%3A%20Net%20Revenues%20%24%20in%20millions%203Q26%3A%5Bcol_1%5D%3A%20%2418%2C679%20Global%20Banking%20%26 "Company Document · 2026-10-13 — earnings_release (press_release) — financial_table [2026-09-30]") [S15](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F32%2F12&q=GOLDMAN%20SACHS%20REPORTS%20THIRD%20QUARTER%202026%20EARNINGS%20RESULTS%20The%20Goldman%20Sachs%20Group%2C "Company Document · 2026-10-13 — earnings_release (press_release) — consolidated_statements_of_earnings_unaudited [2026-09-30]")
+:::note id=@QoQ sentiment=-0.25 label="Sequential Normalization"
+Every P&L line stepped down from a record Q2 markets base; sequential comparisons isolate Q4 run-rate durability. #fin.revenue #fin.net_margin [S1](lance://financial_facts/GS.US/2026-09-30 "Financial Facts (Lance) · 2026-09-30 — Financial Facts Ledger — GS.US")
 :::
 
-:::note id=net-income role=driver label="Net Income"
-Net income growth trailed pre-tax growth (29.2% vs 29.9%) on the higher tax rate; the 20.1% QoQ decline exceeded the 8.2% revenue drop, evidencing negative incremental margins. [S1] [S6] [S15]
+:::note id=revenue@YoY sentiment=0.70 label="Revenue YoY"
+YoY growth (+23.0%) was Equities-financing and incentive-fee driven. #fin.revenue #seg.global_banking_and_markets.equities [S1](lance://financial_facts/GS.US/2026-09-30 "Financial Facts (Lance) · 2026-09-30 — Financial Facts Ledger — GS.US") [S3](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F0%2F0 "Company Document · 2026-10-13 — earnings_release — highlights") [S4](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F7%2F1 "Company Document · 2026-10-13 — earnings_release — financial_table")
 :::
 
-:::note id=diluted-eps role=driver label="Diluted EPS"
-Roughly a third of YoY EPS growth is share-count-driven; buybacks are now explicitly subordinate to franchise capital deployment in the 2027 framework. [S1] [S3] [S15] [S121]
+:::note id=net-margin@QoQ sentiment=-0.40 label="Negative Incremental Margins"
+The 425 bps QoQ margin compression reflects the sequential revenue step-down against a largely fixed cost base and a higher tax rate. #fin.net_margin #fin.effective_tax_rate [S1](lance://financial_facts/GS.US/2026-09-30 "Financial Facts (Lance) · 2026-09-30") [S15](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F32%2F12 "Company Document · 2026-10-13 — consolidated_statements_of_earnings")
 :::
 
-:::note id=net-margin role=driver label="Net Margin"
-YoY expansion is genuine operating leverage; the 425 bps QoQ compression reflects the revenue step-down against a largely fixed cost base and a higher tax rate. [S1] [S15]
+:::note id=standardized-cet1-rati@QoQ sentiment=-0.50 label="Capital Buffer Deployment"
+The 50 bps sequential CET1 step-down reflects balance-sheet deployment into financing; buybacks are now explicitly subordinate to franchise capital. #kpi.cet1_ratio #fin.share_repurchases [S1](lance://financial_facts/GS.US/2026-09-30 "Financial Facts (Lance) · 2026-09-30") [S121](fire-cloud://fire-app/transcripts/us/GS_Q3_2026_QA.smd#121 "Earnings Call Transcript Q&A — Capital Allocation")
 :::
 
-:::note id=reaction role=watch label="Tape Reaction"
-Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions — a muted reception for a quarter whose strength was concentrated in Equities financing and incentive fees rather than the IB backlog. [S2]
+:::note id=reaction sentiment=-0.15 label="Tape Reaction"
+Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions — a muted reception given the concentration of upside in financing rather than IB backlog. #kpi.stock_reaction [S2](lance://earnings_reactions/GS.US/2026-10-13 "Earnings Reaction Tape · 2026-10-13")
+:::
+:::
+
+@block
+{
+    "_id": "segments-q3-2026",
+    "section_type": "segment_breakdown",
+    "datetime": "2026-10-13T12:05:00Z",
+    "tags": ["segments", "hierarchy", "plate"],
+    "sentiment": 0.45
+}
+---
+## Global Banking & Markets Leads While AWM Anchors Durability
+
+:::figure id=fig-segment-breakdown kind=table
+title: GS.US — Q3 FY2026 Segment & Line-of-Business Breakdown
+caption: Indented parent/child hierarchy showing operating segments and sub-lines with cell-level sentiment highlights.
+source: Q3 FY2026 earnings release segment tables
+
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
+
+| id | indent | row_type | row_sentiment | Segment / Line | Revenue | YoY | QoQ | Share |
+|---|---:|---|---:|---|---:|---:|---:|---:|
+| grp-op | 0 | group | 0.00 | **Operating Segments** | | | | |
+| gbm | 0 | item | 0.60 | **Global Banking & Markets** | $12.71B | +25.0% | -11.9% | 68.0% |
+| gbm-eq | 1 | item | 0.80 | Equities | $4.93B | +31.7% | -21.0% | 26.4% |
+| gbm-ficc | 1 | item | 0.35 | FICC | $4.31B | +19.5% | -6.2% | 23.1% |
+| gbm-ib | 1 | item | 0.25 | Investment Banking Fees | $2.83B | +6.4% | +10.2% | 15.2% |
+| awm | 0 | item | 0.45 | **Asset & Wealth Management** | $5.20B | +18.3% | +6.3% | 27.8% |
+| awm-mgmt | 1 | item | 0.55 | Management & Other Fees | $2.91B | +10.5% | +2.8% | 15.6% |
+| ps | 0 | item | -0.25 | **Platform Solutions** | $0.77B | +12.0% | -4.1% | 4.1% |
+| total-rev | 0 | total | 0.35 | **Consolidated Net Revenues** | $18.68B | +23.0% | -8.2% | 100.0% |
+
+:::note id=gbm sentiment=0.60 label="Global Banking & Markets"
+Core franchise delivered +25.0% YoY revenue growth on record Equities financing balances and resilient FICC client activity. #seg.global_banking_and_markets #fin.revenue [S4](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F7%2F1 "Company Document · Segment Net Revenues")
+:::
+
+:::note id=gbm-eq@QoQ sentiment=-0.35 label="Equities Sequential Step-Down"
+While up 31.7% YoY, the -21.0% QoQ drop from record Q2 intermediation volumes highlights cyclicality risk heading into Q4. #seg.global_banking_and_markets.equities #kpi.equities_financing [S4](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F7%2F1 "Company Document · Segment Net Revenues")
+:::
+
+:::note id=awm@QoQ sentiment=0.60 label="AWM Sequential Momentum"
+Positive +6.3% sequential growth led by durable management fees and record AUS cushioned trading volatility. #seg.asset_and_wealth_management #kpi.assets_under_supervision [S4](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F7%2F1 "Company Document · Segment Net Revenues")
+:::
+
+:::note id=ps sentiment=-0.25 label="Platform Solutions Wind-Down"
+Consumer platform exit remains an overhang on consolidated ROE until transaction close. #seg.platform_solutions [S3](fire-cloud://fire-app/earnings_releases/us/earnings_release__press_release__20260930__dd0ffe31-7592-5986-807a-265122031906.html?inner=ex99%3A%2F0000886982-26-000529%2F0%2F0 "Company Document · Highlights")
 :::
 :::

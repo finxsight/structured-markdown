@@ -148,12 +148,12 @@ Keep margin thesis **active**; schedule follow-up review after Q2 guidance.
 
 ### Example: Inline `:::figure` Plate
 
-Plates live **inside a `@block` body** using fenced `:::figure` directives with optional `:::chart` display flags, a Markdown table, and row-linked `:::note` commentary (no top-level `@plate` directive):
+Plates live **inside a `@block` body** using fenced `:::figure` directives with optional `:::chart` display flags, a hierarchical Markdown table (`indent`, `row_type`, `row_sentiment`), and row-, cell-, or column-linked `:::note` commentary with sentiment tinting and `#fin.*` / `#seg.*` / `#kpi.*` cross-link hashtags (no top-level `@plate` directive, and no `Sources` column — sources live in the linked notes below the table):
 
 ````smd
 :::figure id=fig-headline-snapshot kind=table
 title: GS.US — Q3 FY2026 Snapshot
-caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Click numbered row markers for commentary.
+caption: Verdict: BEAT AND MAINTAIN (Sentiment +0.35) · Record Equities financing offset sequential normalization.
 source: Financial facts ledger, company release, earnings reaction tape
 
 :::chart
@@ -162,33 +162,30 @@ show_notes: true
 show_notes_table: true
 :::
 
-| id | Metric | Actual | YoY | QoQ | Signal |
-|---|---|---:|---:|---:|---|
-| revenue | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
-| net-income | **Net Income** | $5.29B | +29.2% | -20.1% | improving |
-| diluted-eps | **Diluted EPS** | $17.01 | +38.9% | -18.9% | improving |
-| net-margin | **Net Margin** | 28.34% | +135 bps | -425 bps | improving |
-| standardized-cet1-rati | **Standardized CET1 Ratio** | 12.4% | Not disclosed in snapshot | -50 bps | deteriorating |
-| reaction | **Stock Reaction** (`2026-10-13`, Pre/Intraday) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | +0.2% 5D ex · 2.38x vol |
+| id | indent | row_type | row_sentiment | Metric | Actual | YoY | QoQ | Signal |
+|---|---:|---|---:|---|---:|---:|---:|---|
+| grp-core | 0 | group | 0.00 | **Core Financial Performance** | | | | |
+| revenue | 0 | item | 0.45 | **Revenue** | $18.68B | +23.0% | -8.2% | improving |
+| gbm | 1 | item | 0.60 | Global Banking & Markets | $12.71B | +25.0% | -11.9% | improving |
+| awm | 1 | item | 0.45 | Asset & Wealth Management | $5.20B | +18.3% | +6.3% | improving |
+| diluted-eps | 0 | item | 0.30 | **Diluted EPS** | $17.01 | +38.9% | -18.9% | improving |
+| standardized-cet1-rati | 0 | item | -0.45 | **Standardized CET1 Ratio** | 12.4% | — | -50 bps | deteriorating |
+| reaction | 0 | item | -0.15 | **Stock Reaction** (`2026-10-13`) | -0.2% (1D) | -0.2% excess | -1.0% (5D) | watch |
 
-:::note id=revenue role=driver label="Revenue"
-YoY growth is Equities-financing and incentive-fee driven; the -8.2% QoQ step-down from a record 2Q26 base is the key Q4 run-rate signal. [S1] [S3] [S4] [S15]
+:::note id=@QoQ sentiment=-0.20 label="Sequential Normalization"
+Q3 stepped down from a record Q2 markets base; QoQ deltas separate cyclical trading peaks from Q4 run-rate durability. #fin.revenue [S1]
 :::
 
-:::note id=net-income role=driver label="Net Income"
-Net income growth trailed pre-tax growth (29.2% vs 29.9%) on the higher tax rate; the 20.1% QoQ decline exceeded the 8.2% revenue drop, evidencing negative incremental margins. [S1] [S6] [S15]
+:::note id=revenue@YoY sentiment=0.70 label="Revenue YoY"
+YoY growth (+23.0%) was Equities-financing and incentive-fee driven. #fin.revenue #seg.global_banking_and_markets [S1] [S3] [S4]
 :::
 
-:::note id=diluted-eps role=driver label="Diluted EPS"
-Roughly a third of YoY EPS growth is share-count-driven; buybacks are now explicitly subordinate to franchise capital deployment in the 2027 framework. [S1] [S3] [S15] [S121]
+:::note id=standardized-cet1-rati@QoQ sentiment=-0.50 label="Capital Buffer Step-Down"
+The 50 bps sequential CET1 decline reflects balance-sheet deployment into financing; buybacks are now subordinate to franchise capital. #kpi.cet1_ratio [S1] [S15]
 :::
 
-:::note id=net-margin role=driver label="Net Margin"
-YoY expansion is genuine operating leverage; the 425 bps QoQ compression reflects the revenue step-down against a largely fixed cost base and a higher tax rate. [S1] [S15]
-:::
-
-:::note id=reaction role=watch label="Tape Reaction"
-Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions — a muted reception for a quarter whose strength was concentrated in Equities financing and incentive fees rather than the IB backlog. [S2]
+:::note id=reaction sentiment=-0.15 label="Tape Reaction"
+Shares closed down 0.23% (excess -0.21% vs benchmark) and -1.02% over five sessions despite the beat. #kpi.stock_reaction [S2]
 :::
 :::
 ````
@@ -241,7 +238,8 @@ Building a custom local viewer, TUI, VS Code extension, PDF/transcript converter
 |---|---|---|---|
 | `@document` | File-level metadata + optional title preamble | — | At most once, at top of file; preamble is plain text before the first `@block` |
 | `@block` | Atomic, addressable content unit | `_id` | Unique per file; `section_type`, `datetime`, `sources`, `tags` recommended (`---` optional) |
-| `:::figure` | Inline plate inside a `@block` body | `id`, `kind` | 8 canonical kinds (`line_bar`, `stacked`, `pie`, `treemap`, `bridge`, `timeline`, `table`, `heatmap`); bars/lines use `kind=line_bar` with `series_type: bar\|line` |
+| `:::figure` | Inline plate inside a `@block` body | `id`, `kind` | 8 canonical kinds (`line_bar`, `stacked`, `pie`, `treemap`, `bridge`, `timeline`, `table`, `heatmap`); supports hierarchical tables (`indent`, `row_type`, `row_sentiment`) and row/cell/column sentiment notes (`id=row`, `id=row@col`, `id=@col`, `sentiment=-1..1`) |
+| `#fin.*` / `#seg.*` / `#kpi.*` | Cross-link hashtags | — | Links commentary & `:::note` verdicts directly to financial statements, segments, and KPI tables |
 | `[S1](uri "title")` | Clickable citation link | URI + optional title | Supports `https://` and custom app schemes (`lance://`, `fire-cloud://`, `#block-<id>`) |
 | `=== {json} text ===` | Inline highlight / analyst mark | Valid JSON object | Non-overlapping; `sentiment_score` typically `-1.0` to `1.0` |
 | ```` ```lang ```` | Typed segment inside block body | — | e.g., `thought`, `action_item`, `html`, `svg`, `chart`, `python`, `json` |

@@ -9,6 +9,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from structured_markdown import (
     parse_smd,
+    parse_file,
+    parse_figure,
+    validate_figure,
     ParseError,
     markdown_to_smd,
     pdf_to_smd,
@@ -47,7 +50,7 @@ show_notes: true
 |---|---|---:|---|
 | revenue | **Revenue** | $18.68B | improving |
 
-:::note id=revenue role=driver label="Revenue"
+:::note id=revenue label="Revenue"
 Equities-financing and incentive-fee driven. [S1]
 :::
 :::
@@ -207,3 +210,82 @@ def test_pdf_to_smd_and_index(tmp_path: Path):
 def test_pdf_missing_file():
     with pytest.raises(FileNotFoundError):
         pdf_to_smd("/nonexistent/path/to/file.pdf")
+
+
+def test_parse_and_validate_hierarchical_table_and_row_cell_col_notes():
+    fig_text = """\
+:::figure id=fig-seg kind=table
+title: Segment Breakdown
+caption: Indented parent/child hierarchy with row, cell, and column sentiment notes.
+
+:::chart
+show_table: true
+show_notes: true
+show_notes_table: true
+:::
+
+| id | indent | row_type | row_sentiment | Segment | Revenue | YoY | QoQ |
+|---|---:|---|---:|---|---:|---:|---:|
+| grp-op | 0 | group | 0.00 | **Operating Segments** | | | |
+| gbm | 0 | item | 0.60 | **Global Banking & Markets** | $12.71B | +25.0% | -11.9% |
+| gbm-eq | 1 | item | 0.80 | Equities | $4.93B | +31.7% | -21.0% |
+
+:::note id=@QoQ sentiment=-0.20 label="Sequential Run-Rate"
+Stepped down from record Q2. #fin.revenue [S1]
+:::
+
+:::note id=gbm sentiment=0.60 label="GBM"
+Financing led growth. #seg.global_banking_and_markets [S4]
+:::
+
+:::note id=gbm-eq@QoQ sentiment=-0.35 label="Equities QoQ"
+Seasonal normalization. #seg.global_banking_and_markets.equities [S4]
+:::
+:::"""
+    fig = parse_figure(fig_text)
+    assert fig.id == "fig-seg"
+    assert fig.kind == "table"
+    assert len(fig.rows) == 3
+    assert fig.rows[0]["row_type"] == "group"
+    assert fig.rows[2]["indent"] == "1"
+    assert [n.scope for n in fig.notes] == ["col", "row", "cell"]
+    assert fig.notes[0].col == "QoQ" and fig.notes[0].sentiment == pytest.approx(-0.20)
+    assert fig.notes[2].target == "gbm-eq" and fig.notes[2].col == "QoQ"
+
+    res = validate_figure(fig_text)
+    assert res["ok"] is True, res
+    assert res["figure"]["note_count"] == 3
+
+
+def test_validate_figure_rejects_bad_column_and_sentiment():
+    bad_fig = """\
+:::figure id=fig-bad kind=table
+| id | Metric | YoY |
+|---|---|---:|
+| rev | Revenue | +10% |
+
+:::note id=rev@NonExistent sentiment=1.5
+Out of range sentiment and unknown column.
+:::
+:::"""
+    res = validate_figure(bad_fig)
+    assert res["ok"] is False
+    joined = " ".join(res["errors"])
+    assert "NonExistent" in joined
+    assert "sentiment" in joined
+
+
+def test_all_example_smd_files_and_figures_are_valid():
+    examples_dir = Path(__file__).resolve().parent.parent / "examples"
+    smd_files = sorted(examples_dir.glob("*.smd"))
+    assert smd_files, "Expected example .smd files"
+    fig_count = 0
+    for path in smd_files:
+        doc = parse_file(path)
+        for blk in doc.blocks:
+            for seg in blk.segments:
+                if seg.type == "figure":
+                    fig_count += 1
+                    res = validate_figure(seg.content)
+                    assert res["ok"] is True, f"{path.name}: {res}"
+    assert fig_count >= 9

@@ -126,10 +126,45 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .fig-table th.num, .fig-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .fig-table tr:last-child td { border-bottom: none; }
 .fig-table tr:hover td { background: #fafcff; }
+.fig-table tr.fig-row--group td.fig-group-cell { background: #f1f5f9; color: #334155;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    padding: 7px 12px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+.fig-table tr.fig-row--total td { font-weight: 700; background: #f8fafc; border-top: 1.5px solid #cbd5e1; }
+.fig-table td.fig-cell--indented { padding-left: calc(12px + var(--smd-indent, 1) * 18px); color: #334155; }
+.fig-table td.fig-cell--indented::before { content: '↳'; color: #94a3b8; margin-right: 6px; font-size: 11px; }
+.fig-table tr.fig-row--sent-positive td { background: rgba(22, 163, 74, var(--smd-row-sent-alpha, 0.06)); }
+.fig-table tr.fig-row--sent-negative td { background: rgba(220, 38, 38, var(--smd-row-sent-alpha, 0.06)); }
+.fig-table tr.fig-row--sent-neutral td { background: rgba(148, 163, 184, var(--smd-row-sent-alpha, 0.06)); }
+.fig-table td.fig-col-sent--positive { background: rgba(22, 163, 74, var(--smd-col-sent-alpha, 0.05)); }
+.fig-table td.fig-col-sent--negative { background: rgba(220, 38, 38, var(--smd-col-sent-alpha, 0.05)); }
+.fig-table td.fig-col-sent--neutral { background: rgba(217, 119, 6, var(--smd-col-sent-alpha, 0.05)); }
+.fig-table th.fig-sent--positive, .fig-table td.fig-sent--positive { background: rgba(22, 163, 74, var(--smd-sent-alpha, 0.14)) !important; }
+.fig-table th.fig-sent--negative, .fig-table td.fig-sent--negative { background: rgba(220, 38, 38, var(--smd-sent-alpha, 0.14)) !important; }
+.fig-table th.fig-sent--neutral, .fig-table td.fig-sent--neutral { background: rgba(217, 119, 6, var(--smd-sent-alpha, 0.12)) !important; }
+.fig-table th.fig-col-header--noted { border-bottom: 2px solid #4a6cf7; cursor: pointer; }
+.fig-table td.fig-cell--noted { cursor: pointer; }
+.fig-table td.fig-cell--cell-noted { box-shadow: inset 0 -2px 0 rgba(74, 108, 247, 0.35); }
+.fig-timeline-card.fig-card--noted { cursor: pointer; box-shadow: 0 1px 4px rgba(74,108,247,0.12); }
+.fig-note-popover { position: fixed; z-index: 2000; max-width: 400px; min-width: 240px;
+    background: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #4a6cf7;
+    border-radius: 10px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    padding: 11px 13px; font-size: 12.5px; line-height: 1.55; color: #1e293b;
+    display: none; pointer-events: auto; }
+.fig-note-popover.open { display: block; }
+.fig-note-popover--positive { border-left-color: #16a34a; }
+.fig-note-popover--negative { border-left-color: #dc2626; }
+.fig-note-popover--neutral { border-left-color: #d97706; }
+.fig-note-popover-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+.fig-note-popover-title { font-weight: 700; color: #0f172a; font-size: 12.5px; }
+.fig-note-popover-body { color: #334155; }
 .row-marker { display: inline-flex; align-items: center; justify-content: center;
     width: 19px; height: 19px; margin-left: 6px; border-radius: 50%; border: none;
     background: #eef2ff; color: #3550d4; font-size: 10.5px; font-weight: 700;
     cursor: pointer; vertical-align: middle; transition: all 0.15s; }
+.row-marker.cell-marker, .row-marker.col-marker { width: 17px; height: 17px; font-size: 9.5px; margin-left: 4px; }
+.row-marker.sent-positive { background: #dcfce7; color: #166534; }
+.row-marker.sent-negative { background: #fee2e2; color: #991b1b; }
+.row-marker.sent-neutral { background: #fef3c7; color: #92400e; }
 .row-marker:hover, .row-marker.active { background: #4a6cf7; color: #fff; transform: scale(1.08); }
 .signal-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
     font-weight: 600; white-space: nowrap; }
@@ -143,20 +178,28 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .fig-note { padding: 9px 12px; border-radius: 7px; border: 1px solid #e2e8f0;
     border-left: 3px solid #4a6cf7; background: #fff; font-size: 12.5px; line-height: 1.55;
     color: #334155; transition: all 0.2s; }
-.fig-note.role-watch { border-left-color: #d97706; }
-.fig-note.role-risk { border-left-color: #dc2626; }
+.fig-note--sent-positive { border-left-color: #16a34a; background: #f8fdf9; }
+.fig-note--sent-negative { border-left-color: #dc2626; background: #fefafa; }
+.fig-note--sent-neutral { border-left-color: #d97706; background: #fffdf7; }
 .fig-note.active { background: #eef2ff; border-color: #93a8ff; box-shadow: 0 0 0 2px rgba(74,108,247,0.18); }
 .fig-note-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; flex-wrap: wrap; }
 .fig-note-num { display: inline-flex; align-items: center; justify-content: center;
     width: 17px; height: 17px; border-radius: 50%; background: #4a6cf7; color: #fff;
     font-size: 10px; font-weight: 700; }
 .fig-note-label { font-weight: 700; color: #1e293b; font-size: 12.5px; }
-.fig-note-role { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px;
-    padding: 1px 6px; border-radius: 999px; background: #eef2ff; color: #3550d4; font-weight: 700; }
-.fig-note.role-watch .fig-note-role { background: #fef3c7; color: #92400e; }
-.fig-note.role-risk .fig-note-role { background: #fee2e2; color: #991b1b; }
-.fig-note.role-context { border-left-color: #64748b; }
-.fig-note.role-context .fig-note-role { background: #f1f5f9; color: #475569; }
+.fig-note-scope { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
+    padding: 1px 6px; border-radius: 4px; background: #eef2ff; color: #4338ca; }
+.fig-note-sent { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 10.5px; font-weight: 700;
+    padding: 1px 6px; border-radius: 999px; }
+.fig-note-sent--positive { background: #dcfce7; color: #166534; }
+.fig-note-sent--negative { background: #fee2e2; color: #991b1b; }
+.fig-note-sent--neutral { background: #fef3c7; color: #92400e; }
+.inline-tag { display: inline-block; padding: 0 6px; margin: 0 1px; border-radius: 999px;
+    background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+    font-family: 'SF Mono', 'Fira Code', monospace; font-size: 10.5px; font-weight: 600; }
+.inline-tag--fin { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.inline-tag--seg { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+.inline-tag--kpi { background: #faf5ff; border-color: #e9d5ff; color: #7e22ce; }
 .fig-visual { padding: 14px 16px 10px 16px; border-bottom: 1px solid #edf0f5; background: #fff; }
 .fig-visual svg { width: 100%; height: auto; display: block; }
 .fig-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 11.5px; color: #475569; }
@@ -692,8 +735,21 @@ function parseFigurePlate(raw) {
     }
     if (/^:::note\b/.test(tr)) {
       const nAttrs = parseDirectiveAttrs(tr);
-      const rawHook = nAttrs.target || nAttrs.id || '';
-      const [rowId, periodHook] = rawHook.includes('@') ? rawHook.split('@', 2) : [rawHook, ''];
+      const splitHook = raw => {
+        const s = String(raw || '').trim();
+        if (!s) return { rowId: '', col: '' };
+        if (s.includes('@')) {
+          const [r, c] = s.split('@', 2);
+          return { rowId: r.trim(), col: c.trim() };
+        }
+        return { rowId: s, col: '' };
+      };
+      const idHook = splitHook(nAttrs.id);
+      const targetHook = splitHook(nAttrs.target);
+      const rowId = targetHook.rowId || idHook.rowId;
+      const colHook = idHook.col || targetHook.col || String(nAttrs.col || '').trim();
+      const scope = rowId && colHook ? 'cell' : colHook ? 'col' : 'row';
+      const sentVal = figParseSentiment(nAttrs.sentiment);
       const body = [];
       i++;
       while (i < endIdx && lines[i].trim() !== ':::') {
@@ -702,10 +758,15 @@ function parseFigurePlate(raw) {
       }
       i++;
       notes.push({
-        id: rowId.trim(),
-        period: (periodHook || '').trim(),
-        role: nAttrs.role || 'context',
-        label: nAttrs.label || rowId.trim() || 'Note',
+        key: `n-${notes.length + 1}`,
+        mark: notes.length + 1,
+        scope,
+        id: rowId,
+        col: colHook,
+        period: colHook,
+        sentiment: sentVal,
+        role: (nAttrs.role || 'context').trim().toLowerCase(),
+        label: (nAttrs.label || '').trim(),
         body: body.join('\n').trim(),
       });
       continue;
@@ -753,12 +814,35 @@ function parseFigurePlate(raw) {
   };
 }
 
-function focusFigureNote(figId, noteId) {
+const FIG_NOTE_STORE = new Map();
+
+function figNoteLookupKey(figId, noteKey) {
+  return `${figId}::${noteKey}`;
+}
+
+function registerFigureNote(figId, note, resolvedTitle) {
+  const tone = figSentimentTone(note.sentiment);
+  const entry = {
+    figId,
+    key: note.key,
+    mark: note.mark,
+    scope: note.scope,
+    title: resolvedTitle || note.label || note.id || note.col || 'Note',
+    sentiment: note.sentiment,
+    sentimentStr: note.sentiment != null ? figFormatSentiment(note.sentiment) : '',
+    tone,
+    bodyHtml: simpleMDInline(note.body),
+  };
+  FIG_NOTE_STORE.set(figNoteLookupKey(figId, note.key), entry);
+  return entry;
+}
+
+function focusFigureNote(figId, noteKey) {
   const plate = document.querySelector(`[data-fig-id="${CSS.escape(figId)}"]`);
   if (!plate) return;
   plate.querySelectorAll('.fig-note.active, .row-marker.active').forEach(el => el.classList.remove('active'));
-  const noteEl = plate.querySelector(`[data-note-id="${CSS.escape(noteId)}"]`);
-  const btnEl = plate.querySelector(`[data-marker-id="${CSS.escape(noteId)}"]`);
+  const noteEl = plate.querySelector(`[data-note-key="${CSS.escape(noteKey)}"]`);
+  const btnEl = plate.querySelector(`[data-marker-key="${CSS.escape(noteKey)}"]`);
   if (btnEl) btnEl.classList.add('active');
   if (noteEl) {
     noteEl.classList.add('active');
@@ -778,9 +862,50 @@ function notePlainText(text) {
 }
 
 const FIG_PALETTE = ['#4a6cf7', '#10b981', '#f59e0b', '#7c3aed', '#0284c7', '#ef4444', '#64748b'];
-const FIG_HIDDEN_COLS = new Set(['id', 'series_type', 'color', 'width', 'stroke_width', 'stroke_dash', 'opacity', 'point_size', 'bar_width', 'stack_order', 'hidden', 'fill', 'stroke', 'dash']);
+const FIG_TABLE_META_COLS = new Set(['id', 'indent', 'level', 'row_type', 'row_sentiment', 'parent_id']);
+const FIG_HIDDEN_COLS = new Set(['id', 'indent', 'level', 'row_type', 'row_sentiment', 'parent_id', 'series_type', 'color', 'width', 'stroke_width', 'stroke_dash', 'opacity', 'point_size', 'bar_width', 'stack_order', 'hidden', 'fill', 'stroke', 'dash']);
 const FIG_STRUCTURAL_COLS = new Set(['id', 'series_label', 'step', 'label', 'type', 'value', 'date', 'title', 'content', 'body', 'text', 'side', 'market', 'change']);
 const FIG_LEVEL_IDS = new Set(['open', 'close', 'start', 'end', 'total', 'opening', 'closing']);
+
+function figNormCol(raw) {
+  return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+function figColMatches(colKey, displayHeader, targetCol) {
+  const t = String(targetCol || '').trim().toLowerCase();
+  if (!t) return false;
+  const k = String(colKey || '').trim().toLowerCase();
+  const d = String(displayHeader || '').trim().toLowerCase();
+  if (t === k || t === d) return true;
+  const nt = figNormCol(t);
+  return Boolean(nt && (nt === figNormCol(k) || nt === figNormCol(d)));
+}
+
+function figParseSentiment(raw) {
+  if (raw == null || String(raw).trim() === '') return null;
+  const n = Number(String(raw).trim());
+  if (!Number.isFinite(n)) return null;
+  return Math.max(-1, Math.min(1, n));
+}
+
+function figSentimentTone(val) {
+  if (val == null || !Number.isFinite(val)) return '';
+  if (val >= 0.15) return 'positive';
+  if (val <= -0.15) return 'negative';
+  return 'neutral';
+}
+
+function figFormatSentiment(val) {
+  if (val == null || !Number.isFinite(val)) return '';
+  if (val > 0.004) return `+${val.toFixed(2)}`;
+  if (val < -0.004) return val.toFixed(2);
+  return '0.00';
+}
+
+function figSentimentAlpha(val, min = 0.06, max = 0.2) {
+  if (val == null || !Number.isFinite(val)) return min;
+  return Number((min + (max - min) * Math.min(1, Math.abs(val))).toFixed(3));
+}
 
 function figParseNum(raw) {
   if (raw == null) return null;
@@ -806,6 +931,10 @@ function figTableObjects(table) {
     const obj = {};
     headersLow.forEach((h, i) => { obj[h] = cells[i] || ''; });
     return obj;
+  }).filter(r => {
+    const rt = String(r.row_type || '').trim().toLowerCase();
+    const ind = Number(r.indent ?? r.level ?? 0);
+    return rt !== 'group' && (!Number.isFinite(ind) || ind <= 0);
   });
   const periodCols = table.headers.filter((h, i) => !FIG_HIDDEN_COLS.has(headersLow[i]) && !FIG_STRUCTURAL_COLS.has(headersLow[i]));
   return { headersLow, rows, periodCols };
@@ -824,14 +953,24 @@ function renderFigureVisual(fig) {
 
   // ---- TIMELINE ----
   if (fig.kind === 'timeline') {
+    const showNotes = fig.chartOpts.show_notes !== false;
     return `<div class="fig-visual"><div class="fig-timeline">` +
       rows.map((r, i) => {
         const col = r.color || FIG_PALETTE[i % FIG_PALETTE.length];
+        const rid = (r.id || '').trim();
+        const rNote = showNotes && rid ? (fig.notes.find(n => n.id === rid) || null) : null;
+        const noteAttrs = rNote
+          ? ` data-fig-id="${escAttr(fig.id)}" data-note-key="${escAttr(rNote.key)}"`
+          : '';
+        const cardCls = rNote ? 'fig-timeline-card fig-card--noted' : 'fig-timeline-card';
+        const marker = rNote
+          ? `<button type="button" class="row-marker${figSentimentTone(rNote.sentiment) ? ' sent-' + figSentimentTone(rNote.sentiment) : ''}" data-fig-id="${escAttr(fig.id)}" data-marker-key="${escAttr(rNote.key)}" data-note-key="${escAttr(rNote.key)}" onclick="focusFigureNote('${escAttr(fig.id)}','${escAttr(rNote.key)}')">${rNote.mark}</button>`
+          : '';
         return `<div class="fig-timeline-item">
           <div class="fig-timeline-date">${esc(r.date || '')}</div>
           <div class="fig-timeline-rail-wrap"><span class="fig-timeline-dot" style="background:${escAttr(col)};"></span></div>
-          <div class="fig-timeline-card" style="border-top-color:${escAttr(col)};">
-            <strong>${esc(r.title || r.label || r.id || '')}</strong>
+          <div class="${cardCls}" style="border-top-color:${escAttr(col)};"${noteAttrs}>
+            <strong>${esc(r.title || r.label || r.id || '')}${marker}</strong>
             <span>${simpleMDInline(r.content || r.body || r.text || '')}</span>
           </div>
         </div>`;
@@ -893,7 +1032,9 @@ function renderFigureVisual(fig) {
   if (fig.kind === 'treemap') {
     const period = fig.chartOpts.period || periods[periods.length - 1] || periodCols[0];
     if (!period) return '';
+    const showNotes = fig.chartOpts.show_notes !== false;
     const items = rows.map((r, i) => ({
+      id: (r.id || '').trim(),
       label: r.series_label || r.label || r.id,
       value: Math.max(0, getVal(r, period) || 0),
       color: r.color || FIG_PALETTE[i % FIG_PALETTE.length],
@@ -911,7 +1052,15 @@ function renderFigureVisual(fig) {
       horiz = w >= h;
       rects.push({ ...it, x: rx, y: ry, w: rw, h: rh, pct: (it.value / total) * 100 });
     });
-    const tiles = rects.map(r => `<g><rect x="${(r.x+1.5).toFixed(1)}" y="${(r.y+1.5).toFixed(1)}" width="${Math.max(0, r.w-3).toFixed(1)}" height="${Math.max(0, r.h-3).toFixed(1)}" rx="6" fill="${escAttr(r.color)}"><title>${esc(r.label)}: ${esc(figFmtNum(r.value, fig.unit))} (${r.pct.toFixed(1)}%)</title></rect>${r.w > 64 && r.h > 40 ? `<text x="${(r.x+10).toFixed(1)}" y="${(r.y+22).toFixed(1)}" fill="#fff" font-size="12" font-weight="700">${esc(r.label)}</text><text x="${(r.x+10).toFixed(1)}" y="${(r.y+38).toFixed(1)}" fill="#f8fafc" fill-opacity="0.92" font-size="11">${esc(figFmtNum(r.value, fig.unit))} · ${r.pct.toFixed(1)}%</text>` : ''}</g>`).join('');
+    const tiles = rects.map(r => {
+      const tNote = showNotes && r.id
+        ? (fig.notes.find(n => n.id === r.id && (!n.col || figColMatches(period, period, n.col))) || fig.notes.find(n => n.id === r.id) || null)
+        : null;
+      const noteAttrs = tNote
+        ? ` data-fig-id="${escAttr(fig.id)}" data-note-key="${escAttr(tNote.key)}" data-marker-key="${escAttr(tNote.key)}" style="cursor:pointer;"`
+        : '';
+      return `<g${noteAttrs}><rect x="${(r.x+1.5).toFixed(1)}" y="${(r.y+1.5).toFixed(1)}" width="${Math.max(0, r.w-3).toFixed(1)}" height="${Math.max(0, r.h-3).toFixed(1)}" rx="6" fill="${escAttr(r.color)}"><title>${esc(r.label)}: ${esc(figFmtNum(r.value, fig.unit))} (${r.pct.toFixed(1)}%)</title></rect>${r.w > 64 && r.h > 40 ? `<text x="${(r.x+10).toFixed(1)}" y="${(r.y+22).toFixed(1)}" fill="#fff" font-size="12" font-weight="700">${esc(r.label)}${tNote ? ` [${tNote.mark}]` : ''}</text><text x="${(r.x+10).toFixed(1)}" y="${(r.y+38).toFixed(1)}" fill="#f8fafc" fill-opacity="0.92" font-size="11">${esc(figFmtNum(r.value, fig.unit))} · ${r.pct.toFixed(1)}%</text>` : ''}</g>`;
+    }).join('');
     return `<div class="fig-visual"><svg viewBox="0 0 640 210">${tiles}</svg></div>`;
   }
 
@@ -1043,69 +1192,198 @@ function renderFigureVisual(fig) {
 }
 
 function renderFigurePlate(fig) {
-  const noteIndex = new Map();
-  const noteMap = new Map();
-  fig.notes.forEach((n, idx) => {
-    if (n.id) {
-      noteIndex.set(n.id, idx + 1);
-      noteMap.set(n.id, n);
-    }
-  });
-
+  const showNotes = fig.chartOpts.show_notes !== false;
   const visualHtml = renderFigureVisual(fig);
 
+  const noteTipText = (n, fallbackTitle) => {
+    const lbl = n.label || fallbackTitle || 'Note';
+    const sent = n.sentiment != null ? ` (${figFormatSentiment(n.sentiment)})` : '';
+    return `${lbl}${sent}: ${notePlainText(n.body)}`;
+  };
+  const makeMarker = (n, extraCls, fallbackTitle) => {
+    const tone = figSentimentTone(n.sentiment);
+    const toneCls = tone ? ` sent-${tone}` : '';
+    return `<button type="button" class="row-marker ${extraCls}${toneCls}" data-fig-id="${escAttr(fig.id)}" data-note-key="${escAttr(n.key)}" data-marker-key="${escAttr(n.key)}" title="${escAttr(noteTipText(n, fallbackTitle))}" onclick="focusFigureNote('${escAttr(fig.id)}','${escAttr(n.key)}')">${n.mark}</button>`;
+  };
+
   let tableHtml = '';
-  if (fig.chartOpts.show_table !== false && fig.table) {
-    const idCol = fig.table.headers.findIndex(h => h.toLowerCase() === 'id');
-    const visibleCols = fig.table.headers
+  const rowLabelById = new Map();
+  let visibleCols = [];
+  if (fig.table) {
+    const headersLow = fig.table.headers.map(h => h.toLowerCase());
+    const colIdx = name => headersLow.indexOf(name);
+    const idCol = colIdx('id');
+    const indentCol = colIdx('indent') >= 0 ? colIdx('indent') : colIdx('level');
+    const rowTypeCol = colIdx('row_type');
+    const rowSentCol = colIdx('row_sentiment');
+    const sigCol = colIdx('signal');
+
+    visibleCols = fig.table.headers
       .map((h, idx) => ({
-        h: (h.toLowerCase() === 'series_label' && fig.seriesColLabel) ? fig.seriesColLabel : (h.toLowerCase() === 'series_label' ? 'Series' : h),
-        low: h.toLowerCase(),
+        h: (headersLow[idx] === 'series_label' && fig.seriesColLabel) ? fig.seriesColLabel : (headersLow[idx] === 'series_label' ? 'Series' : h),
+        rawH: h,
+        low: headersLow[idx],
         idx,
         align: fig.table.aligns[idx] || '',
       }))
-      .filter(c => fig.kind === 'table' ? c.idx !== idCol : !FIG_HIDDEN_COLS.has(c.low));
-    const sigCol = fig.table.headers.findIndex(h => h.toLowerCase() === 'signal');
+      .filter(c => fig.kind === 'table' ? !FIG_TABLE_META_COLS.has(c.low) : !FIG_HIDDEN_COLS.has(c.low));
 
-    tableHtml = `<div class="fig-table-wrap"><table class="fig-table"><thead><tr>` +
-      visibleCols.map(c => `<th class="${c.align}">${esc(c.h)}</th>`).join('') +
-      `</tr></thead><tbody>` +
-      fig.table.rows.map(row => {
+    const firstColIdx = visibleCols.length ? visibleCols[0].idx : 0;
+    fig.table.rows.forEach(row => {
+      const rid = idCol >= 0 ? (row[idCol] || '').trim() : '';
+      if (rid) rowLabelById.set(rid, notePlainText(row[firstColIdx] || rid));
+    });
+
+    if (fig.chartOpts.show_table !== false) {
+      const colNotesByIdx = visibleCols.map(c =>
+        showNotes ? (fig.notes.find(n => n.scope === 'col' && figColMatches(c.low, c.rawH, n.col)) || null) : null
+      );
+
+      const theadHtml = visibleCols.map((c, ci) => {
+        const colNote = colNotesByIdx[ci];
+        const cls = [c.align];
+        const styles = [];
+        if (colNote) {
+          cls.push('fig-col-header--noted');
+          const tone = figSentimentTone(colNote.sentiment);
+          if (tone) {
+            cls.push(`fig-sent--${tone}`);
+            styles.push(`--smd-sent-alpha:${figSentimentAlpha(colNote.sentiment, 0.1, 0.24)}`);
+          }
+        }
+        const clsAttr = cls.filter(Boolean).length ? ` class="${cls.filter(Boolean).join(' ')}"` : '';
+        const styleAttr = styles.length ? ` style="${styles.join(';')}"` : '';
+        const noteDataAttr = colNote ? ` data-fig-id="${escAttr(fig.id)}" data-note-key="${escAttr(colNote.key)}"` : '';
+        const marker = colNote ? makeMarker(colNote, 'col-marker', c.h) : '';
+        return `<th${clsAttr}${styleAttr}${noteDataAttr}>${esc(c.h)}${marker}</th>`;
+      }).join('');
+
+      const tbodyHtml = fig.table.rows.map(row => {
         const rowId = idCol >= 0 ? (row[idCol] || '').trim() : '';
-        const markerNum = rowId && noteIndex.has(rowId) ? noteIndex.get(rowId) : null;
-        const noteObj = rowId && noteMap.has(rowId) ? noteMap.get(rowId) : null;
-        const noteTip = noteObj
-          ? `${noteObj.label}${noteObj.role ? ` (${noteObj.role})` : ''}: ${notePlainText(noteObj.body)}`
-          : '';
-        return `<tr>` + visibleCols.map((c, vi) => {
+        const rawIndent = indentCol >= 0 ? Number(String(row[indentCol] || '').trim()) : 0;
+        const indent = Number.isFinite(rawIndent) ? Math.max(0, Math.min(4, Math.floor(rawIndent))) : 0;
+        const rowType = rowTypeCol >= 0 ? String(row[rowTypeCol] || '').trim().toLowerCase() : '';
+        const isGroup = rowType === 'group';
+        const isTotal = !isGroup && (FIG_LEVEL_IDS.has(rowId.toLowerCase()) || rowType === 'total' || rowType === 'subtotal' || rowType === 'level');
+        const rowNote = showNotes && rowId ? (fig.notes.find(n => n.scope === 'row' && n.id === rowId) || null) : null;
+        const rowSent = rowNote && rowNote.sentiment != null
+          ? rowNote.sentiment
+          : (rowSentCol >= 0 ? figParseSentiment(row[rowSentCol]) : null);
+        const rowTone = figSentimentTone(rowSent);
+
+        const trCls = [];
+        if (isGroup) trCls.push('fig-row--group');
+        if (isTotal) trCls.push('fig-row--total');
+        if (rowTone) trCls.push(`fig-row--sent-${rowTone}`);
+        const trStyle = rowTone ? ` style="--smd-row-sent-alpha:${figSentimentAlpha(rowSent, 0.04, 0.12)}"` : '';
+        const trClassAttr = trCls.length ? ` class="${trCls.join(' ')}"` : '';
+
+        if (isGroup && visibleCols.length) {
+          const restEmpty = visibleCols.slice(1).every(c => {
+            const v = String(row[c.idx] || '').trim();
+            return !v || v === '—' || v === '-';
+          });
+          if (restEmpty) {
+            const marker = rowNote ? makeMarker(rowNote, '', rowId) : '';
+            return `<tr${trClassAttr}${trStyle}><td class="fig-group-cell" colspan="${visibleCols.length}">${simpleMDInline(row[visibleCols[0].idx] || '')}${marker}</td></tr>`;
+          }
+        }
+
+        const tds = visibleCols.map((c, vi) => {
           const val = row[c.idx] || '';
+          const cellNote = showNotes && rowId
+            ? (fig.notes.find(n => n.scope === 'cell' && n.id === rowId && figColMatches(c.low, c.rawH, n.col)) || null)
+            : null;
+          const colNote = colNotesByIdx[vi];
+
+          const tdCls = [c.align];
+          const tdStyles = [];
+          if (vi === 0 && indent > 0) {
+            tdCls.push('fig-cell--indented');
+            tdStyles.push(`--smd-indent:${indent}`);
+          }
+          if (cellNote && cellNote.sentiment != null) {
+            const cTone = figSentimentTone(cellNote.sentiment);
+            if (cTone) {
+              tdCls.push(`fig-sent--${cTone}`);
+              tdStyles.push(`--smd-sent-alpha:${figSentimentAlpha(cellNote.sentiment, 0.1, 0.24)}`);
+            }
+          } else if (colNote && colNote.sentiment != null) {
+            const colTone = figSentimentTone(colNote.sentiment);
+            if (colTone) {
+              tdCls.push(`fig-col-sent--${colTone}`);
+              tdStyles.push(`--smd-col-sent-alpha:${figSentimentAlpha(colNote.sentiment, 0.035, 0.1)}`);
+            }
+          }
+          const effectiveNote = cellNote || (vi === 0 ? rowNote : null);
+          if (effectiveNote) {
+            tdCls.push('fig-cell--noted');
+            if (cellNote) tdCls.push('fig-cell--cell-noted');
+          }
+          const tdClsAttr = tdCls.filter(Boolean).length ? ` class="${tdCls.filter(Boolean).join(' ')}"` : '';
+          const tdStyleAttr = tdStyles.length ? ` style="${tdStyles.join(';')}"` : '';
+          const tdNoteAttr = effectiveNote
+            ? ` data-fig-id="${escAttr(fig.id)}" data-note-key="${escAttr(effectiveNote.key)}"`
+            : '';
+
+          let cellInner = simpleMDInline(val);
           if (c.idx === sigCol) {
             const low = val.trim().toLowerCase();
             if (['improving', 'deteriorating', 'watch', 'neutral'].includes(low)) {
-              return `<td class="${c.align}"><span class="signal-pill signal-${low}">${esc(val.trim())}</span></td>`;
+              cellInner = `<span class="signal-pill signal-${low}">${esc(val.trim())}</span>`;
             }
           }
-          const markerHtml = (vi === 0 && markerNum !== null)
-            ? `<button type="button" class="row-marker" data-marker-id="${escAttr(rowId)}" title="${escAttr(noteTip)}" onclick="focusFigureNote('${escAttr(fig.id)}','${escAttr(rowId)}')">${markerNum}</button>`
-            : '';
-          return `<td class="${c.align}">${simpleMDInline(val)}${markerHtml}</td>`;
-        }).join('') + `</tr>`;
-      }).join('') +
-      `</tbody></table></div>`;
+          const markers = [];
+          if (vi === 0 && rowNote) markers.push(makeMarker(rowNote, '', rowId));
+          if (cellNote) markers.push(makeMarker(cellNote, 'cell-marker', `${rowId} · ${c.h}`));
+          return `<td${tdClsAttr}${tdStyleAttr}${tdNoteAttr}>${cellInner}${markers.join('')}</td>`;
+        }).join('');
+        return `<tr${trClassAttr}${trStyle}>${tds}</tr>`;
+      }).join('');
+
+      tableHtml = `<div class="fig-table-wrap"><table class="fig-table"><thead><tr>${theadHtml}</tr></thead><tbody>${tbodyHtml}</tbody></table></div>`;
+    }
   }
 
+  const colDisplay = colTarget => {
+    if (!colTarget) return '';
+    const found = visibleCols.find(c => figColMatches(c.low, c.rawH, colTarget));
+    return found ? found.h : colTarget;
+  };
+  const resolvedNoteEntries = fig.notes.map(n => {
+    const rowName = n.id ? (rowLabelById.get(n.id) || n.id) : '';
+    const colName = colDisplay(n.col);
+    let title = n.label || '';
+    if (!title) {
+      if (n.scope === 'cell') title = [rowName, colName].filter(Boolean).join(' · ');
+      else if (n.scope === 'col') title = colName ? `${colName} (Column)` : 'Column Note';
+      else title = rowName || 'Note';
+    } else if (n.scope === 'cell' && colName && !title.toLowerCase().includes(colName.toLowerCase())) {
+      title = `${title} · ${colName}`;
+    } else if (n.scope === 'col' && colName && !title.toLowerCase().includes(colName.toLowerCase())) {
+      title = `${colName} — ${title}`;
+    }
+    return { note: n, entry: registerFigureNote(fig.id, n, title) };
+  });
+
   let notesHtml = '';
-  if (fig.chartOpts.show_notes !== false && fig.notes.length) {
-    notesHtml = `<div class="fig-notes"><div class="fig-notes-heading">Commentary Notes (${fig.notes.length})</div>` +
-      fig.notes.map((n, idx) => {
-        const roleCls = n.role === 'watch' ? 'role-watch' : (n.role === 'risk' ? 'role-risk' : (n.role === 'context' ? 'role-context' : ''));
-        return `<div class="fig-note ${roleCls}" data-note-id="${escAttr(n.id)}">
+  if (showNotes && fig.chartOpts.show_notes_table !== false && resolvedNoteEntries.length) {
+    notesHtml = `<div class="fig-notes"><div class="fig-notes-heading">Commentary Notes (${resolvedNoteEntries.length})</div>` +
+      resolvedNoteEntries.map(({ note: n, entry }) => {
+        const toneCls = entry.tone ? ` fig-note--sent-${entry.tone}` : '';
+        const scopeBadge = n.scope === 'cell' ? `<span class="fig-note-scope">cell</span>`
+          : n.scope === 'col' ? `<span class="fig-note-scope">col</span>` : '';
+        const sentBadge = entry.sentimentStr
+          ? `<span class="fig-note-sent fig-note-sent--${entry.tone || 'neutral'}">${esc(entry.sentimentStr)}</span>`
+          : '';
+        return `<div class="fig-note${toneCls}" data-note-key="${escAttr(n.key)}" data-note-id="${escAttr(n.id)}">
           <div class="fig-note-head">
-            <span class="fig-note-num">${idx + 1}</span>
-            <span class="fig-note-label">${esc(n.label)}${n.period ? ` · ${esc(n.period)}` : ''}</span>
-            <span class="fig-note-role">${esc(n.role)}</span>
+            <span class="fig-note-num">${n.mark}</span>
+            <span class="fig-note-label">${esc(entry.title)}</span>
+            ${scopeBadge}
+            ${sentBadge}
           </div>
-          <div>${simpleMDInline(n.body)}</div>
+          <div>${entry.bodyHtml}</div>
         </div>`;
       }).join('') +
       `</div>`;
@@ -1400,6 +1678,10 @@ function simpleMDInline(text) {
   let t = esc(withPlaceholders);
   t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/(^|[\s([{"'`])(#(?:fin|seg|kpi)\.[A-Za-z][A-Za-z0-9_.-]*)/g, (_, pre, tag) => {
+    const ns = tag.slice(1, 4);
+    return `${pre}<span class="inline-tag inline-tag--${ns}" data-tag-id="${escAttr(tag)}">${esc(tag)}</span>`;
+  });
   t = t.replace(/\n/g, '<br>');
   return t.replace(/\u0000SMDLINK(\d+)\u0000/g, (_, idx) => linkPlaceholders[Number(idx)] || '');
 }
@@ -2745,6 +3027,88 @@ document.getElementById('btn-paste-load').addEventListener('click', () => {
   if (!text.trim()) return;
   closePasteModal();
   loadTextContent(text, 'pasted.md');
+});
+
+// ---- Interactive Figure Note Popover (row / cell / column / chart marks) ----
+let figNotePopoverEl = null;
+let figNoteHideTimer = null;
+
+function ensureFigNotePopover() {
+  if (figNotePopoverEl) return figNotePopoverEl;
+  figNotePopoverEl = document.createElement('div');
+  figNotePopoverEl.className = 'fig-note-popover';
+  figNotePopoverEl.addEventListener('mouseenter', () => {
+    if (figNoteHideTimer) { clearTimeout(figNoteHideTimer); figNoteHideTimer = null; }
+  });
+  figNotePopoverEl.addEventListener('mouseleave', () => {
+    scheduleHideFigNotePopover();
+  });
+  document.body.appendChild(figNotePopoverEl);
+  return figNotePopoverEl;
+}
+
+function scheduleHideFigNotePopover() {
+  if (figNoteHideTimer) clearTimeout(figNoteHideTimer);
+  figNoteHideTimer = setTimeout(() => {
+    if (figNotePopoverEl) figNotePopoverEl.classList.remove('open');
+  }, 160);
+}
+
+function showFigNotePopover(targetEl, figId, noteKey) {
+  const entry = FIG_NOTE_STORE.get(figNoteLookupKey(figId, noteKey));
+  if (!entry) return;
+  if (figNoteHideTimer) { clearTimeout(figNoteHideTimer); figNoteHideTimer = null; }
+  const pop = ensureFigNotePopover();
+  pop.className = `fig-note-popover open${entry.tone ? ' fig-note-popover--' + entry.tone : ''}`;
+  const scopeBadge = entry.scope === 'cell' ? '<span class="fig-note-scope">cell</span>'
+    : entry.scope === 'col' ? '<span class="fig-note-scope">col</span>' : '';
+  const sentBadge = entry.sentimentStr
+    ? `<span class="fig-note-sent fig-note-sent--${entry.tone || 'neutral'}">${esc(entry.sentimentStr)}</span>`
+    : '';
+  pop.innerHTML = `<div class="fig-note-popover-head">
+      <span class="fig-note-num">${entry.mark}</span>
+      <span class="fig-note-popover-title">${esc(entry.title)}</span>
+      ${scopeBadge}
+      ${sentBadge}
+    </div>
+    <div class="fig-note-popover-body">${entry.bodyHtml}</div>`;
+
+  const rect = targetEl.getBoundingClientRect();
+  const vw = window.innerWidth || 1024;
+  const vh = window.innerHeight || 768;
+  pop.style.left = '0px';
+  pop.style.top = '0px';
+  const pw = pop.offsetWidth || 320;
+  const ph = pop.offsetHeight || 120;
+  let left = Math.min(vw - pw - 12, Math.max(12, rect.left));
+  let top = rect.bottom + 8;
+  if (top + ph > vh - 12) top = Math.max(12, rect.top - ph - 8);
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+document.addEventListener('mouseover', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-fig-id][data-note-key]') : null;
+  if (!el || el.classList.contains('fig-note')) return;
+  showFigNotePopover(el, el.getAttribute('data-fig-id'), el.getAttribute('data-note-key'));
+});
+
+document.addEventListener('mouseout', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-fig-id][data-note-key]') : null;
+  if (!el || el.classList.contains('fig-note')) return;
+  const related = e.relatedTarget;
+  if (related && (el.contains(related) || (figNotePopoverEl && figNotePopoverEl.contains(related)))) return;
+  scheduleHideFigNotePopover();
+});
+
+document.addEventListener('click', e => {
+  if (e.target && e.target.closest && e.target.closest('a')) return;
+  const el = e.target && e.target.closest ? e.target.closest('td[data-fig-id][data-note-key], th[data-fig-id][data-note-key], .fig-timeline-card[data-fig-id][data-note-key], g[data-fig-id][data-note-key]') : null;
+  if (!el) return;
+  const figId = el.getAttribute('data-fig-id');
+  const noteKey = el.getAttribute('data-note-key');
+  showFigNotePopover(el, figId, noteKey);
+  focusFigureNote(figId, noteKey);
 });
 
 // ---- Init ----

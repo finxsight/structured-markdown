@@ -46,11 +46,11 @@ periods: [FY2023, FY2024, FY2025, FY2026]
 | svc | Recurring Services | bar | #34d399 | 95 | 160 | 265 | 410 |
 | ebit | Operating Income (EBIT) | line | #f59e0b | 42 | 96 | 178 | 295 |
 
-:::note id=hum role=driver label="Humanoids Revenue"
+:::note id=hum label="Humanoids Revenue"
 Scaled 3.8x over three years on enterprise pilot-to-fleet conversions.
 :::
 
-:::note id=ebit@FY2026 role=context label="FY2026 EBIT"
+:::note id=ebit@FY2026 label="FY2026 EBIT"
 Operating leverage pushed consolidated EBIT margin above 26% in FY2026.
 :::
 :::
@@ -80,7 +80,7 @@ periods: [FY2023, FY2024, FY2025, FY2026]
 | sw | Software | #7c3aed | 60 | 110 | 190 | 295 |
 | svc | Services | #10b981 | 45 | 80 | 135 | 210 |
 
-:::note id=sw role=driver label="Software"
+:::note id=sw label="Software"
 Fastest-growing layer at 70% 3-year CAGR, lifting blended gross margin.
 :::
 :::
@@ -164,7 +164,7 @@ show_notes: true
 | fx | FX & Tariffs | -39 | #ef4444 |
 | close | FY2026 EBIT | 295 | #4a6cf7 |
 
-:::note id=fx role=watch label="FX & Tariffs"
+:::note id=fx label="FX & Tariffs"
 Two-quarter contract renewal lag delayed partial tariff surcharge pass-through.
 :::
 :::

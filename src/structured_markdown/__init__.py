@@ -18,7 +18,7 @@ Exposed API:
 """
 
 from .parser import (
-    parse_smd, parse_file,
+    parse_smd, parse_file, parse_figure, validate_figure,
     all_tags, filter_by_tag, filter_by_type, filter_by_tags, tag_co_occurrence,
 )
 from .converter import markdown_to_smd, pdf_to_smd, convert_file
@@ -29,6 +29,8 @@ from .parser import ParseError
 __all__ = [
     "parse_smd",
     "parse_file",
+    "parse_figure",
+    "validate_figure",
     "all_tags",
     "filter_by_tag",
     "filter_by_type",

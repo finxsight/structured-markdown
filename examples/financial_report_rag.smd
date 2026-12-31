@@ -204,19 +204,19 @@ show_notes_table: true
 | fcf | **Free Cash Flow** | $214.0M | +20.9% | FY27: $810–$860M | improving |
 | china | **China Revenue** | Flat | 0.0% | Hospital tenders | neutral |
 
-:::note id=revenue role=driver label="Revenue"
+:::note id=revenue label="Revenue"
 Consumables & Software (+16.8% YoY) drove the beat and lifted recurring mix to 64% of consolidated sales. [p-0002]
 :::
 
-:::note id=gross-margin role=driver label="Gross Margin"
+:::note id=gross-margin label="Gross Margin"
 Price realization added +180 bps against -40 bps of wage and FX headwinds. [p-0003]
 :::
 
-:::note id=fcf role=driver label="Free Cash Flow"
+:::note id=fcf label="Free Cash Flow"
 Record Q4 FCF ($214M); verify H1 FY27 deducts the remaining $22M restructuring cash outflow. [p-0001] [ann-004]
 :::
 
-:::note id=china role=watch label="China Revenue"
+:::note id=china label="China Revenue"
 Americas (+14%) and APAC ex-China (+12%) offset flat China demand tied to delayed public hospital tenders. [p-0003]
 :::
 :::
